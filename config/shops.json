@@ -8,12 +8,12 @@
    "kind": "generic",
    "enabled": true,
    "affiliate": true,
-   "_checked": "Alleen via de Marketing Catalog API van het bol-partnerprogramma (goedkoopsteapotheek/sources/bolapi.py), zodra de secrets BOL_CLIENT_ID en BOL_CLIENT_SECRET bestaan. Partnerlinks zodra bol_site_id per land is ingevuld (de site-ID van goedkoopsteapotheek.be en .nl in het partneraccount; staat in elke partnerlink, dus geen geheim). Nooit eigen ophaling van bol-pagina's (partnervoorwaarden art. 2.6 g).",
+   "_checked": "Alleen via de Marketing Catalog API van het bol-partnerprogramma (goedkoopsteapotheek/sources/bolapi.py), zodra de secrets BOL_CLIENT_ID en BOL_CLIENT_SECRET bestaan. Partnerlinks zodra bol_site_id per land is ingevuld (de site-ID van goedkoopsteapotheek.be en .nl in het partneraccount; staat in elke partnerlink, dus geen geheim). België: site code 1567436, door Marvin toegevoegd op 4 dec 2026 (status Nieuw). Nederland: nog toe te voegen. Nooit eigen ophaling van bol-pagina's (partnervoorwaarden art. 2.6 g).",
    "countries": {
     "BE": {
      "base": "https://www.bol.com/be/nl/",
      "bol_api": true,
-     "bol_site_id": "",
+     "bol_site_id": "1567436",
      "ship_fee": 2.99,
      "free_from": 25,
      "verified": false,
