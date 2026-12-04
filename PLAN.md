@@ -107,6 +107,20 @@ Werknotities voor wie verder bouwt (ook Claude na een onderbreking). Beslissinge
     hun adressen vast.
   - TradeTracker-feedlinks bevatten geen sleutel (alleen site- en feed-ID). Ze mogen dus in `config/shops.json`
     ("url") in plaats van in een geheim: geen stap voor Marvin.
+  - Ronde 2 van de aanvragen (4 dec 2026, Marvin: "ze allemaal"), na een zoektocht op Awin, Daisycon en
+    TradeTracker België:
+    - Awin, alle vier in behandeling: Pazzox NL (24313, enkel Nederland; bevestigingsratio maar 9,7%),
+      Babydrogist NL (FamilyBlend), Holland & Barrett BE en Holland and Barrett NL. Promotieruimte telkens het
+      domein van het land.
+    - Daisycon, nog aan te vragen zodra Marvin opnieuw ingelogd is (sessie verlopen): Plein.nl (3366, 6%, feed
+      40.621 producten), Plein.be (14720, 6%, 34.109), 24Pharma NL (14296, 2,5%, 2.759) en BE (11966, 2,5%, 4.432;
+      geen commissie op geneesmiddelen, Louis Widmer en Kijimea), Vitaminstore, Vitamines.com, BrandSaver BE en NL.
+      Plein en 24Pharma laten vergelijkers toe.
+    - Later via TradeTracker Nederland (na aanvaarding van 525970): De Online Drogist NL, Newpharma NL,
+      Drogist.nl (volgens affi.io open, tot 12%; nog te bevestigen).
+    - Niet mogelijk: Apotheek Online (programma op Daisycon gesloten), Medibib (alleen nog via Sale Gains, waar we
+      geen account hebben). Optiphar, Kruidvat, Etos, Viata en Medi-Market staan niet in de gezondheidslijsten
+      van de drie netwerken.
 - [ ] Na elke goedkeuring: het feedgeheim (Marvin plakt het in GitHub), verzendkosten van de winkel nakijken en in
       `config/shops.json` zetten. Farmaline meldt in zijn programma: gratis levering vanaf 39 euro (nog nakijken
       op farmaline.be).
