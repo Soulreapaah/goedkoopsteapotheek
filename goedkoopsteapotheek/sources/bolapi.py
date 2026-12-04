@@ -40,6 +40,10 @@ class BolError(Exception):
     """The API cannot be used this run (credentials, account, or bol itself): the run stops asking."""
 
 
+class BolSlow(BolError):
+    """bol gave no answer to one call (a timeout, a dropped line): that product waits for the next round."""
+
+
 class Bol:
     def __init__(self, client_id=None, client_secret=None, http=None, pause=PAUSE):
         if http is None:
@@ -93,11 +97,19 @@ class Bol:
 
     def get(self, path, **params):
         """The JSON of one call, or None when bol does not know it (404). Waits on 429; a refused token is renewed once."""
-        renewed = False
+        renewed, slow = False, 0
         for _ in range(5):
             time.sleep(self.pause)
-            r = self.http.get(API + path, params=params, timeout=30,
-                              headers={"Authorization": f"Bearer {self._token()}", "Accept": "application/json", "Accept-Language": "nl"})
+            try:
+                r = self.http.get(API + path, params=params, timeout=20,
+                                  headers={"Authorization": f"Bearer {self._token()}", "Accept": "application/json", "Accept-Language": "nl"})
+            except OSError:  # no answer in time or a dropped line (4 dec 2026: one slow answer ended a whole round)
+                self.calls += 1
+                slow += 1
+                if slow >= 2:
+                    raise BolSlow(f"no answer from bol for {path}")
+                time.sleep(2)
+                continue
             self.calls += 1
             if r.status_code == 200:
                 return r.json()
@@ -174,6 +186,7 @@ def collect(shop, catalog, order, latest, deadline, bol=None, site=None):
         log.warning("bol: no site ID set: bol prices get plain links, without commission")
 
     def ask():
+        slow = 0
         for n in order:
             ean = ean13(n)
             if not ean or n not in catalog:
@@ -188,7 +201,15 @@ def collect(shop, catalog, order, latest, deadline, bol=None, site=None):
                 if fresh(latest, n, country, shop["id"]):
                     rep["skipped_fresh"] += 1
                     continue
-                offer = bol.get(f"/products/{ean}/offers/best", **{"country-code": country})
+                try:
+                    offer = bol.get(f"/products/{ean}/offers/best", **{"country-code": country})
+                    slow = 0
+                except BolSlow:
+                    slow += 1
+                    rep["no_answer"] = rep.get("no_answer", 0) + 1
+                    if slow >= 5:  # five in a row: bol is down, not slow
+                        raise
+                    continue
                 o = observation(offer, n, catalog[n].get("name") or n, shop["id"], country, sites.get(country), stamp)
                 if o:
                     obs.append(o)

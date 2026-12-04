@@ -99,3 +99,48 @@ def test_a_refused_key_pair_is_described_without_showing_it():
         text = str(e)
     assert "invalid_client" in text and "swapped?" in text and "does not have the form of a client ID" in text
     assert "s3cr3t" not in text and "0f8fad5b" not in text
+
+
+def test_one_slow_answer_skips_a_product_and_five_in_a_row_end_the_round(clean_data):
+    """4 dec 2026: one answer that never came ended a round after 10 of its 25 minutes."""
+    class Slow:
+        def __init__(self, slow):
+            self.slow, self.calls = set(slow), 0
+
+        def get(self, path, **params):
+            self.calls += 1
+            if self.calls in self.slow:
+                raise bolapi.BolSlow("no answer")
+            return offer()
+    cat = {f"54000000{i:05d}": {"n": f"54000000{i:05d}", "name": "x"} for i in range(6)}
+    shop = {"id": "bol", "countries": {"BE": {"bol_api": True}}}
+    obs, rep = bolapi.collect(shop, cat, list(cat), {"offers": {}}, deadline=now_utc().timestamp() + 60, bol=Slow({2}), site="42")
+    assert len(obs) == 5 and rep["no_answer"] == 1 and "stopped" not in rep
+    obs, rep = bolapi.collect(shop, cat, list(cat), {"offers": {}}, deadline=now_utc().timestamp() + 60, bol=Slow({1, 2, 3, 4, 5}), site="42")
+    assert obs == [] and "no answer" in rep["stopped"]
+
+    class Http:  # the client itself: a dropped line twice in a row is one slow answer
+        def __init__(self):
+            self.n = 0
+
+        def post(self, *a, **k):
+            class R:
+                status_code = 200
+
+                def json(self):
+                    return {"access_token": "t", "expires_in": 299}
+            return R()
+
+        def get(self, *a, **k):
+            self.n += 1
+            raise TimeoutError("read timed out")
+    http = Http()
+    bol = bolapi.Bol("id", "secret", http=http, pause=0)
+    import pytest, time
+    time_sleep, time.sleep = time.sleep, lambda s: None
+    try:
+        with pytest.raises(bolapi.BolSlow):
+            bol.get("/products/1/offers/best")
+    finally:
+        time.sleep = time_sleep
+    assert http.n == 2
