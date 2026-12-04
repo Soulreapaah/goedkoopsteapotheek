@@ -3,7 +3,7 @@ name: Prijzen ophalen en sites publiceren
 on:
   schedule:
     # 4 rondes per dag. UTC 5:47, 10:47, 15:47, 19:47 = Brussel 6:47, 11:47, 16:47, 20:47 in de winter.
-    # Een andere minuut dan Eau de Prix (:20): de sites delen de bol-sleutels en bol telt de oproepen per sleutel.
+    # Een andere minuut dan Eau de Prix (:20), zodat de rondes van de sites niet samenvallen. Deze site heeft eigen bol-sleutels.
     - cron: "47 5,10,15,19 * * *"
   workflow_dispatch:
     inputs:
