@@ -18,7 +18,9 @@ def fake_round(monkeypatch, bol_obs):
     monkeypatch.setenv("AWIN_FEED", "https://productdata.awin.com/datafeed/download/apikey/x/fid/1/")
     monkeypatch.setattr(bolapi, "enabled", lambda: True)
     monkeypatch.setattr(bolapi, "collect", lambda shop, catalog, order, latest, deadline: (bol_obs(order), {"found": 1}))
-    monkeypatch.setattr(feed, "_download", lambda url, timeout: (feed._wanted_rows(io.BytesIO(FEED.encode())), None))
+    # only the Awin feed exists in these tests; a feed link written out in config/shops.json (TradeTracker) gives nothing
+    monkeypatch.setattr(feed, "_download", lambda url, timeout: (feed._wanted_rows(io.BytesIO(FEED.encode())), None) if "awin.com" in url
+                        else (None, "not in this test"))
 
 
 def bol_price(n, price, stamp):

@@ -112,6 +112,10 @@ def _shape(obs, f):
 
 
 WANT = set()  # the catalogue's EANs without leading zeros (want()); a feed row with none of them is not kept
+# A department can carry the word ("Gezondheid & geneesmiddelen > Pleisters"). When a feed files more of our products
+# under such a category than a catalogue without medicines can explain, the word is a shelf and not a verdict: the
+# category then takes no product off the site (the shop's own title still does).
+CATEGORY_FLAG_MIN, CATEGORY_FLAG_SHARE = 10, 0.05
 FLAGGED = {}  # EAN -> {"why", "hit", "by", "title", "shop"}: products of our catalogue that a shop's feed files as a medicine
 
 
@@ -206,9 +210,15 @@ def parse(text, shop_id, country, catalog, merchant=None):
     by_ean = {str(s.get("ean") or n).lstrip("0"): n for n, s in catalog.items()}
     stamp = now_utc().isoformat(timespec="seconds")
     best, rows, matched, flagged = {}, 0, 0, 0
-    for row in reader:
-        if only and not only.search(_pick(row, "merchant")):
-            continue
+    listed = [row for row in reader if not only or only.search(_pick(row, "merchant"))]
+    category_hit = lambda row: rules.feed_category_blocked(" > ".join(v for v in ((row.get(c) or "").strip() for c in COLUMNS["category"]) if v))
+    ours = [row for row in listed if _is_new(row) and _product_for(row, by_ean)]
+    by_category = sum(1 for row in ours if category_hit(row))
+    trust_category = by_category <= max(CATEGORY_FLAG_MIN, CATEGORY_FLAG_SHARE * len(ours))
+    if not trust_category:
+        log.warning("%s %s: the feed files %d of our %d products under a medicine category: read as a shelf name, no product is "
+                    "taken off the site for it", shop_id, country, by_category, len(ours))
+    for row in listed:
         rows += 1
         if not _is_new(row):
             continue
@@ -216,7 +226,7 @@ def parse(text, shop_id, country, catalog, merchant=None):
         if n:
             matched += 1
             title = " ".join(_pick(row, "name").split())
-            cat_hit = rules.feed_category_blocked(" > ".join(v for v in ((row.get(c) or "").strip() for c in COLUMNS["category"]) if v))
+            cat_hit = category_hit(row) if trust_category else None
             hit = ("geneesmiddel of zuigelingenvoeding", cat_hit) if cat_hit else rules.blocked(title)
             if hit and hit[0] == "set":  # a pack is no legal matter: bol's title decided that this product is one product
                 hit = None
@@ -243,7 +253,8 @@ def parse(text, shop_id, country, catalog, merchant=None):
         old = best.get(n)
         if not old or (obs["in_stock"], -obs["price"]) > (old["in_stock"], -old["price"]):
             best[n] = obs
-    return list(best.values()), {"rows": rows, "matched_rows": matched, "found": len(best), **({"blocked_rows": flagged} if flagged else {})}
+    return list(best.values()), {"rows": rows, "matched_rows": matched, "found": len(best), **({"blocked_rows": flagged} if flagged else {}),
+                                 **({} if trust_category else {"category_flags_ignored": by_category})}
 
 
 _texts, _lock = {}, threading.Lock()  # feed URL -> text or an error note, for the length of one run

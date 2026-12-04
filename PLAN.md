@@ -59,6 +59,8 @@ Werknotities voor wie verder bouwt (ook Claude na een onderbreking). Beslissinge
 - Een ronde haalt nu 25 minuten prijzen op (was 10): 8.884 producten x 2 landen vragen ongeveer 100 minuten per dag.
 - Zolang alleen bol prijzen levert, staat geen productpagina of lijst in Google (regel van 2 winkels). De sitemap telt
   dan 4 pagina's. Dat verandert vanzelf met de eerste goedgekeurde winkelfeed.
+- Een winkelfeed die een groot deel van onze producten onder een categorie met 'geneesmiddel' zet (meer dan 10 en
+  meer dan 5%), noemt een afdeling en geen geneesmiddel: dan haalt de categorie niets van de site, de titel wel.
 - Nog na te kijken: 14 merken zonder product (o.a. Solgar, Physiogel, HiPP, Huggies, Ladival): staan ze anders op bol?
 
 ## Stand
@@ -83,7 +85,16 @@ Werknotities voor wie verder bouwt (ook Claude na een onderbreking). Beslissinge
     en Newpharma NL en De Online Drogist aanvragen.
   - Daisycon: nog niet. Marvin moet inloggen (adblocker uit voor daisycon.com); dan beide domeinen als media
     toevoegen (de meta van het account staat al op de site) en PharmaMarket BE (16143) en NL (16144) aanvragen.
-  - Voorgesteld aan Marvin, nog geen antwoord: Neapharma.be (33718) en Pazzox.be BENL (33955) op TradeTracker.
+  - Marvin zei op 4 dec ja op extra winkels. Pazzox.be BENL (33955, Apotheek Dessein, 5% bestaande en 7% nieuwe
+    klanten, geen commissie op babyvoeding en geneesmiddelen) aangevraagd voor 525969: onder beoordeling.
+    Neapharma.be (33718) niet aangevraagd: het is een merk van sportvoeding, geen apotheek.
+  - De Online Drogist: campagne 10063 staat ook op TradeTracker België en aanvaardde 525969 meteen (4 dec 2026,
+    6,65%). De feed (27.900 producten, dagelijks) staat als link in `config/shops.json` (geen sleutel in de link) en
+    levert prijzen voor België; verzending nagekeken op hun site (3,95 euro, gratis vanaf 25 euro, ook naar België).
+    Dit is de eerste tweede winkel: vanaf nu komen Belgische productpagina's met twee winkels in Google en liggen
+    hun adressen vast.
+  - TradeTracker-feedlinks bevatten geen sleutel (alleen site- en feed-ID). Ze mogen dus in `config/shops.json`
+    ("url") in plaats van in een geheim: geen stap voor Marvin.
 - [ ] Na elke goedkeuring: het feedgeheim (Marvin plakt het in GitHub), verzendkosten van de winkel nakijken en in
       `config/shops.json` zetten. Farmaline meldt in zijn programma: gratis levering vanaf 39 euro (nog nakijken
       op farmaline.be).

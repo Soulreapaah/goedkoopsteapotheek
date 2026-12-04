@@ -66,6 +66,41 @@ def test_a_shop_that_calls_our_product_a_set_still_counts():
     assert [o["n"] for o in obs] == [A] and "blocked_rows" not in rep and not feed.FLAGGED
 
 
+def test_a_department_named_after_medicines_takes_nothing_off_the_site():
+    """A shop that files half of our products under 'Geneesmiddelen & gezondheid' names a shelf, not a medicine."""
+    eans = [f"54000000{i:05d}" for i in range(40)]
+    cat = {e: {"n": e} for e in eans}
+    feed.forget()
+    feed.want(cat)
+    rows = [f"Farmaline BE,Product {i},9.50,https://www.awin1.com/a?b={i},{e},1,new,EUR,https://www.farmaline.be/p/{i},,"
+            + ("Geneesmiddelen & gezondheid > Pleisters" if i < 20 else "Huid") for i, e in enumerate(eans)]
+    obs, rep = feed.parse(feed._wanted_rows(io.BytesIO(text(rows).encode())), "farmaline", "BE", cat)
+    assert len(obs) == 40 and rep["category_flags_ignored"] == 20 and "blocked_rows" not in rep and not feed.FLAGGED
+    # a title that names a medicine still takes its product off, whatever the shelf
+    rows[30] = f"Farmaline BE,Dafalgan Forte 1 g,9.50,https://www.awin1.com/a?b=30,{eans[30]},1,new,EUR,https://www.farmaline.be/p/30,,Huid"
+    feed.forget()
+    feed.want(cat)
+    obs, rep = feed.parse(feed._wanted_rows(io.BytesIO(text(rows).encode())), "farmaline", "BE", cat)
+    assert len(obs) == 39 and rep["blocked_rows"] == 1 and list(feed.FLAGGED) == [eans[30]]
+    feed.forget()
+
+
+def test_a_tradetracker_feed_is_read():
+    """De Online Drogist (TradeTracker): semicolons, quoted fields, its own column names, medicines in the same file."""
+    feed.forget()
+    feed.want(CAT)
+    text = ('"product ID";"name";"currency";"price";"description";"productURL";"imageURL";"categories";"EAN";"brand";"stock"\n'
+            f'"1";"CeraVe Hydraterende Gezichtscrème 52ml";"EUR";"13.49";"x";"https://tc.tradetracker.net/?c=10063&m=1&a=525969&u=%2Fp1";"https://img.example/1.jpg";"Gezicht";"{A}";"CeraVe";"12"\n'
+            f'"2";"Davitamon D3 olie; 25 ml";"EUR";"7.99";"x";"https://tc.tradetracker.net/?c=10063&m=1&a=525969&u=%2Fp2";"https://img.example/2.jpg";"Geneesmiddelen";"{B}";"Davitamon";"3"\n'
+            '"3";"Shampoo";"EUR";"2.99";"x";"https://tc.tradetracker.net/?c=10063&m=1&a=525969&u=%2Fp3";"";"Haar";"8712345678906";"X";"1"\n')
+    kept = feed._wanted_rows(io.BytesIO(text.encode()))
+    obs, rep = feed.parse(kept, "deonlinedrogist", "BE", CAT)
+    assert [(o["n"], o["price"], o["in_stock"]) for o in obs] == [(A, 13.49, True)]
+    assert obs[0]["url"].startswith("https://tc.tradetracker.net/")
+    assert rep["blocked_rows"] == 1 and feed.FLAGGED[B]["by"] == "feed-category"
+    feed.forget()
+
+
 def test_collect_and_adopt_a_new_merchant(monkeypatch, clean_data):
     feed.forget()
     feed.want(CAT)

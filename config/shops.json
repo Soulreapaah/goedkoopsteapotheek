@@ -103,12 +103,19 @@
    "kind": "generic",
    "enabled": true,
    "affiliate": true,
-   "_checked": "TradeTracker: De Online Drogist NL/BE (review van 4 dec 2026; geen SEA of cashback, dat doen we niet). Aan te vragen met Marvins TradeTracker-account zodra de site live is; prijzen zodra het feedgeheim bestaat. België pas toevoegen als de verzending naar België op hun site is nagekeken.",
+   "_checked": "TradeTracker: De Online Drogist (review van 4 dec 2026; geen SEA, geen Google Shopping, geen cashback of kortingscodes: dat doen we niet). België: campagne 10063 op TradeTracker België, aanvaard op 4 dec 2026 voor affiliatesite 525969 (goedkoopsteapotheek.be). Die feedlink bevat geen sleutel (alleen de site- en feed-ID's, die ook in elke partnerlink staan) en staat daarom hier. Nederland: aanvragen op TradeTracker Nederland zodra affiliatesite 525970 (goedkoopsteapotheek.nl) aanvaard is; tot dan geen feed. De feed bevat ook zelfzorggeneesmiddelen: alleen EAN's uit onze catalogus tellen.",
    "countries": {
+    "BE": {
+     "base": "https://www.deonlinedrogist.nl",
+     "feed": {"url": "https://pf.tradetracker.net/?aid=525969&encoding=utf-8&type=csv&fid=833416&categoryType=2&additionalType=2&csvDelimiter=%3B&csvEnclosure=%22&filter_extended=1"},
+     "ship_fee": 3.95, "free_from": 25, "verified": true, "delivery": "meestal de volgende werkdag",
+     "_checked": "4 dec 2026, deonlinedrogist.nl/shipping-and-delivery: 'België: € 3,95 - vanaf € 25 gratis'."
+    },
     "NL": {
      "base": "https://www.deonlinedrogist.nl",
      "feed": {"env": "TT_DEONLINEDROGIST_NL"},
-     "ship_fee": 0, "free_from": 0, "verified": false, "delivery": ""
+     "ship_fee": 3.95, "free_from": 25, "verified": true, "delivery": "voor 21.30 uur besteld, morgen in huis",
+     "_checked": "4 dec 2026, deonlinedrogist.nl/shipping-and-delivery: 'Nederland: € 3,95 - vanaf € 25 gratis'."
     }
    }
   }
