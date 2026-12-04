@@ -76,15 +76,27 @@ Werknotities voor wie verder bouwt (ook Claude na een onderbreking). Beslissinge
       BOL_CLIENT_ID en BOL_CLIENT_SECRET opnieuw, bol aanvaardt ze.
 - [x] Eerste echte ronde gedraaid, catalogus en namen nagekeken, regels bijgestuurd (zie hierboven). Na de tweede
       ronde: 2.595 producten met prijs in België, 3.007 in Nederland; de rest volgt in de volgende rondes.
+      Na de ronde van 15.00 uur UTC (met De Online Drogist): België 4.987 producten met prijs, 2.819 aanbiedingen
+      van De Online Drogist, 1.209 pagina's in de sitemap (IndexNow nam er 1.205 aan); Nederland 3.767 producten,
+      alleen bol, 4 pagina's in de sitemap.
 - [ ] Partnerprogramma's (4 dec 2026):
   - Awin (publisher 3152573): beide domeinen als promotieruimte toegevoegd; Farmaline BE (110550) aangevraagd, in
-    afwachting. Er is op Awin alleen een Farmaline BE-programma gevonden.
+    afwachting. Er is op Awin alleen een Farmaline BE-programma gevonden. De profieltekst van het account is op
+    4 dec herschreven: Mavitec BV met drie prijsvergelijkers (Clikkaboo, Eau de Prix, GoedkoopsteApotheek), geen
+    geneesmiddelen, geen kortingscodes of cashback. Promotietype blijft Vergelijker (primair), de primaire site
+    blijft clikkaboo.com.
   - TradeTracker (account 341725): affiliatesite 525969 (.be, België, bevestigd met de meta-tag) en 525970 (.nl,
     Nederland), beide onder beoordeling. Newpharma.be (campagne 41229, 8%) aangevraagd voor 525969. Nederland kan
     pas gekozen worden als 525970 aanvaard is: dan de site bevestigen (meta in `loc.verification_meta` van nl-nl)
     en Newpharma NL en De Online Drogist aanvragen.
-  - Daisycon: nog niet. Marvin moet inloggen (adblocker uit voor daisycon.com); dan beide domeinen als media
-    toevoegen (de meta van het account staat al op de site) en PharmaMarket BE (16143) en NL (16144) aanvragen.
+  - Daisycon (4 dec 2026): media 456824 (GoedkoopsteApotheek.be, België) en 456829 (GoedkoopsteApotheek.nl,
+    Nederland) aangemaakt als Vergelijker / Shoppingportal en bevestigd met de meta van het account. Beide wachten
+    nog op keuring door Daisycon zelf (zoals Eau de Prix, 456339). PharmaMarket BE (16143) en NL (16144)
+    aangevraagd: een aanvraag bij de ene campagne staat meteen ook bij de andere, dus beide media staan bij beide
+    op 'Aangevraagd'. Voorwaarden: 1, 2 of 4% naargelang de categorie (verzorging, voeding en supplementen, baby,
+    dieren 4%; wondzorg, thuiszorg, natuur 1%; de rest 2%), cookie 30 dagen, keuring van een verkoop tot 61 dagen,
+    vergelijkers toegestaan. Feeds: Algemeen (nl-BE) 24.172 producten, Algemeen (NL) 28.731. De feedlink volgt na
+    de goedkeuring; staat er geen sleutel in, dan mag hij als "url" in `config/shops.json`.
   - Marvin zei op 4 dec ja op extra winkels. Pazzox.be BENL (33955, Apotheek Dessein, 5% bestaande en 7% nieuwe
     klanten, geen commissie op babyvoeding en geneesmiddelen) aangevraagd voor 525969: onder beoordeling.
     Neapharma.be (33718) niet aangevraagd: het is een merk van sportvoeding, geen apotheek.
