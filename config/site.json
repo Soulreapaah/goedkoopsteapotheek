@@ -28,7 +28,10 @@
    "pages_project": "goedkoopsteapotheek-be",
    "contact_email": "info@goedkoopsteapotheek.be",
    "timezones": ["Europe/Brussels"],
-   "google_site_verification": ""
+   "google_site_verification": "",
+   "verification_meta": [
+    {"_for": "TradeTracker België (affiliatesite 525969, 4 dec 2026)", "name": "tradetracker-site-verification", "content": "f89690face8ab14a31f852c4717390b8a9caf451"}
+   ]
   },
   {
    "code": "nl-nl",
