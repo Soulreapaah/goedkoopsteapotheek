@@ -69,8 +69,21 @@ Werknotities voor wie verder bouwt (ook Claude na een onderbreking). Beslissinge
       bij Junda maakt het domein onbereikbaar.
 - [x] Search Console (4 dec 2026): domeinproperty voor .be en .nl, bevestigd met een TXT-record in Cloudflare
       (laten staan), sitemap van beide ingediend.
-- [x] bol: site-ID's 1567436 (.be) en 1567443 (.nl) staan in `config/shops.json` (status bij bol: Nieuw).
-- [x] Marvin plakte BOL_CLIENT_ID en BOL_CLIENT_SECRET opnieuw (4 dec 2026): bol aanvaardt ze.
-- [ ] Bing Webmaster: beide sites toevoegen (meta `msvalidate.01` en BingSiteAuth.xml staan klaar), sitemaps indienen
-- [x] Eerste echte ronde gedraaid, catalogus en namen nagekeken, regels bijgestuurd (4 dec 2026, zie hierboven)
-- [ ] Partnerprogramma's aanvragen zodra er producten op de site staan (zie Bronnen); de Daisycon-meta staat er al
+- [x] Bing Webmaster (4 dec 2026): beide sites toegevoegd (BingSiteAuth.xml), sitemaps ingediend.
+- [x] bol: site-ID's 1567436 (.be) en 1567443 (.nl) in `config/shops.json` (status bij bol: Nieuw); Marvin plakte
+      BOL_CLIENT_ID en BOL_CLIENT_SECRET opnieuw, bol aanvaardt ze.
+- [x] Eerste echte ronde gedraaid, catalogus en namen nagekeken, regels bijgestuurd (zie hierboven). Na de tweede
+      ronde: 2.595 producten met prijs in België, 3.007 in Nederland; de rest volgt in de volgende rondes.
+- [ ] Partnerprogramma's (4 dec 2026):
+  - Awin (publisher 3152573): beide domeinen als promotieruimte toegevoegd; Farmaline BE (110550) aangevraagd, in
+    afwachting. Er is op Awin alleen een Farmaline BE-programma gevonden.
+  - TradeTracker (account 341725): affiliatesite 525969 (.be, België, bevestigd met de meta-tag) en 525970 (.nl,
+    Nederland), beide onder beoordeling. Newpharma.be (campagne 41229, 8%) aangevraagd voor 525969. Nederland kan
+    pas gekozen worden als 525970 aanvaard is: dan de site bevestigen (meta in `loc.verification_meta` van nl-nl)
+    en Newpharma NL en De Online Drogist aanvragen.
+  - Daisycon: nog niet. Marvin moet inloggen (adblocker uit voor daisycon.com); dan beide domeinen als media
+    toevoegen (de meta van het account staat al op de site) en PharmaMarket BE (16143) en NL (16144) aanvragen.
+  - Voorgesteld aan Marvin, nog geen antwoord: Neapharma.be (33718) en Pazzox.be BENL (33955) op TradeTracker.
+- [ ] Na elke goedkeuring: het feedgeheim (Marvin plakt het in GitHub), verzendkosten van de winkel nakijken en in
+      `config/shops.json` zetten. Farmaline meldt in zijn programma: gratis levering vanaf 39 euro (nog nakijken
+      op farmaline.be).
