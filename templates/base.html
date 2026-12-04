@@ -1,0 +1,77 @@
+{% from "logo.html" import logo, favicon_link %}
+{% from "icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="{{ loc.lang }}-{{ loc.country }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.name }}: {{ site.tagline | lower }}{% endblock %}</title>
+<meta name="description" content="{% block description %}Vergelijk prijzen van huidverzorging, vitamines, baby- en mondverzorging in {{ loc.country_name }}: de laagste prijs, de prijs per eenheid en het prijsverloop.{% endblock %}">
+{% if canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+{# hreflang: this page in the other country (the same path on the other domain), only between pages that may be indexed #}
+{% if indexable %}{% for a in alternates if a.indexable %}<link rel="alternate" hreflang="{{ a.hreflang }}" href="{{ a.href }}">
+{% endfor %}{% endif %}
+{% if not indexable %}<meta name="robots" content="noindex,follow">{% endif %}
+{% if loc.google_site_verification and not loc.google_site_verification.startswith('google') %}<meta name="google-site-verification" content="{{ loc.google_site_verification }}">{% endif %}
+{% for m in (site.verification_meta or []) + (loc.verification_meta or []) %}<meta name="{{ m.name }}" content="{{ m.content }}">
+{% endfor %}
+<meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="{{ loc.lang }}_{{ loc.country }}">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.description() }}">
+{% if canonical %}<meta property="og:url" content="{{ canonical }}">{% endif %}
+{% block og_image %}<meta property="og:image" content="{{ site_url[:-1] }}{{ url('/share.png') }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">{% endblock %}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e4d45">
+<link rel="preload" href="{{ url('/static/fonts/plusjakartasans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url('/static/base.css') }}">
+<link rel="stylesheet" href="{{ url('/static/apotheek.css') }}">
+{{ favicon_link() }}
+{% block head %}{% endblock %}
+</head>
+<body data-kind="{{ kind or 'other' }}" data-country="{{ loc.country }}">
+{% macro navlink(p, label) %}{% set on = path == '/' ~ p ~ '/' %}<a href="{{ url('/' ~ p ~ '/') }}"{% if on %} class="on" aria-current="page"{% endif %}>{{ caller() if caller else label }}</a>{% endmacro %}
+<a class="sr skip" href="#main">Naar de inhoud</a>
+<p class="topnote"><span class="wrap"><b>Prijsvergelijker, geen apotheek.</b> Je bestelt bij de winkel zelf.</span></p>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="{{ url('/') }}" aria-label="{{ site.name }}, naar de startpagina">{{ logo('logo-svg') }}</a>
+    <form class="top-search sbox" role="search" action="{{ url('/zoeken/') }}" data-index="{{ url('/search-index.json') }}">
+      <div class="sform">{{ icon('search') }}<label class="sr" for="q">Zoek een product</label><input id="q" name="q" type="search" placeholder="Zoek op merk, product of EAN" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sugg"><button class="kbd" type="submit">Zoek</button></div>
+      <div class="sugg" id="sugg" role="listbox" hidden></div>
+    </form>
+    <div class="top-tools">
+      {# the country: every country has its own domain; the other one opens this page there #}
+      <div class="land-seg" role="group" aria-label="Bezorgland"><span class="land-l" aria-hidden="true">Bezorgen in</span><span class="land-b on" aria-current="true" title="Prijzen met verzending naar {{ loc.country_name }}">{{ loc.country }}</span>{% for o in others %}<a class="land-b" href="{{ o.href }}" hreflang="{{ o.loc.lang }}-{{ o.loc.country }}" title="Prijzen met verzending naar {{ o.loc.country_name }}: {{ o.loc.domain }}">{{ o.loc.country }}</a>{% endfor %}</div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Hoofdmenu"><div class="wrap">
+    <div class="nav-row">{% call navlink('deals', 'Deals') %}<span class="nav-pill">{{ icon('tag') }}Deals</span>{% endcall %}{% for c in categories %}{{ navlink(c.slug, c.short) }}{% endfor %}{{ navlink('merken', 'Merken') }}{% call navlink('zoeken', 'Alle producten') %}{{ icon('filter') }}Alle producten{% endcall %}</div>
+  </div></nav>
+</header>
+{# The country note: shown by static/app.js to a visitor whose device is set to the other country's time zone, until they
+   close it. Never a redirect: search engines and visitors always get the page they asked for. #}
+{% for o in others %}<aside class="land-note" data-tz="{{ o.loc.timezones | join(',') }}" data-code="{{ o.loc.code }}" hidden><div class="wrap land-note-in"><p>Woon je in {{ o.loc.country_name }}? Op <a href="{{ o.href }}" hreflang="{{ o.loc.lang }}-{{ o.loc.country }}">{{ o.loc.domain }}</a> zie je de prijzen en de verzendkosten voor {{ o.loc.country_name }}.</p><button type="button" class="btn btn-ghost btn-sm land-note-x">Sluiten</button></div></aside>
+{% endfor %}
+<main class="wrap" id="main">
+{% block content %}{% endblock %}
+</main>
+<footer id="voet"><div class="wrap">
+  <div class="f-row">
+    <a class="logo" href="{{ url('/') }}" aria-label="{{ site.name }}, naar de startpagina">{{ logo('logo-svg logo-svg-sm') }}</a>
+  </div>
+  <nav class="f-links" aria-label="Over {{ site.name }}">{% for href, label in [('/hoe-we-vergelijken/', 'Hoe we vergelijken'), ('/merken/', 'Alle merken'), ('/privacy/', 'Privacy'), ('/juridische-info/', 'Juridische info')] %}<a href="{{ url(href) }}"{% if path == href %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <div class="f-note">
+    <p><b>{{ site.name }} is een prijsvergelijker, geen apotheek.</b> We verkopen niets, geven geen medisch advies en tonen geen geneesmiddelen. Met een vraag over je gezondheid ga je naar je arts of apotheker.</p>
+    {% block footer_affiliate %}<p>Volgorde = laagste prijs. Knoppen met “Partnerlink” leveren ons een commissie op als je via die link koopt; dat kost je niets extra en verandert de volgorde niet. Je bestelt altijd bij de winkel zelf. <a href="{{ url('/hoe-we-vergelijken/#geld') }}">Hoe we geld verdienen</a></p>{% endblock %}
+    <p>{% if shops_live %}We vergelijken nu {{ n_shops }} {{ 'winkel' if n_shops == 1 else 'winkels' }} in {{ loc.country_name }}: {{ shops_live | join(', ') }}. Dat is niet de hele markt.{% else %}De eerste prijzen voor {{ loc.country_name }} komen eraan.{% endif %} Merknamen en productfoto's zijn van hun eigenaars. Een initiatief van {{ company_name }}.</p>
+  </div>
+  <div class="f-bot"><span>© {{ year }} {{ site.name }}</span><span>Prijzen bijgewerkt: {{ (updated | nl_datetime) if updated else 'binnenkort' }}</span></div>
+</div></footer>
+<script src="{{ url('/static/app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

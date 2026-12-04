@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% from "macros.html" import card, shop_logo %}
+{% from "icons.html" import icon %}
+{% set s = v.s %}{% set b = v.best %}{% set cat = v.cat %}
+{% block title %}{% if b %}{{ page_title(s.name ~ ' kopen? Vergelijk prijzen vanaf ' ~ (b.total | eur), site.name) }}{% else %}{{ page_title(s.name ~ ': prijzen vergelijken', site.name) }}{% endif %}{% endblock %}
+{% block description %}{% if b %}{{ s.name }} vandaag vanaf {{ b.total | eur }} bij {{ b.shop.name }}{% if v.unit %} ({{ v.unit | unit_text }}){% endif %}{% if v.n_shops > 1 %}; vergelijk {{ v.n_shops }} winkels in {{ loc.country_name }}{% if v.spread %} (tot {{ v.spread | eur }} verschil){% endif %}{% endif %}, met verzendkosten en prijsverloop.{% else %}{{ s.name }} is nu bij geen van onze winkels in {{ loc.country_name }} op voorraad. Bekijk het prijsverloop.{% endif %}{% endblock %}
+{% block og_image %}{% if s.img %}<meta property="og:image" content="{{ s.img }}">{% else %}{{ super() }}{% endif %}{% endblock %}
+{% block head %}
+{% set items = [{"@type": "ListItem", "position": 1, "name": "Home", "item": site_url}] %}
+{% if cat %}{% set items = items + [{"@type": "ListItem", "position": 2, "name": cat.name, "item": site_url ~ cat.slug ~ "/"}] %}{% endif %}
+{% set items = items + [{"@type": "ListItem", "position": (items | length) + 1, "name": s.brand, "item": site_url[:-1] ~ brand_path},
+                        {"@type": "ListItem", "position": (items | length) + 2, "name": s.name, "item": canonical}] %}
+{% set crumbs = {"@type": "BreadcrumbList", "itemListElement": items} %}
+{% set prod = {"@type": "Product", "name": s.name, "gtin13": s.ean, "brand": {"@type": "Brand", "name": s.brand}} %}
+{% if s.img %}{% set _ = prod.update({"image": s.img}) %}{% endif %}
+{% if v.in_stock %}{% set _ = prod.update({"offers": {"@type": "AggregateOffer", "priceCurrency": "EUR", "lowPrice": v.in_stock | map(attribute='total') | min,
+     "highPrice": v.in_stock | map(attribute='total') | max, "offerCount": v.in_stock | length}}) %}{% endif %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": [prod, crumbs] if v.in_stock else [crumbs]} | tojson }}</script>
+{% endblock %}
+{% block content %}
+{% set brand_url = url(brand_path) %}
+<nav class="crumbs" aria-label="Kruimelpad"><a href="{{ url('/') }}">Home</a><span aria-hidden="true">/</span>{% if cat %}<a href="{{ url('/' ~ cat.slug ~ '/') }}">{{ cat.name }}</a><span aria-hidden="true">/</span>{% endif %}<a href="{{ brand_url }}">{{ s.brand }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ s.name }}</span></nav>
+<div class="sp">
+  <section class="sp-top">
+    <figure class="card sp-photo">
+      {% if v.photos %}<div class="sp-gal js-zoom" tabindex="0" aria-label="Foto van {{ s.name }}, klik om te vergroten">{% for p in v.photos %}<div class="sp-img"><img src="{{ p }}" alt="{{ s.name }}" width="440" height="330" fetchpriority="high" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'noimg',textContent:'Nog geen foto'}))"></div>{% endfor %}</div>
+      {% else %}<div class="sp-img"><span class="noimg">Nog geen foto</span></div>{% endif %}
+      {% if v.label %}<span class="tag tag-{{ v.label[1] }} sp-label">{{ v.label[0] }}</span>{% endif %}
+    </figure>
+    {% if v.photos %}<dialog class="zoom" id="zoom" aria-label="Foto van {{ s.name }}"><button type="button" class="btn btn-icon zoom-x" aria-label="Sluiten">{{ icon('close') }}</button><img alt="{{ s.name }}"></dialog>{% endif %}
+    <div class="card sp-sum" id="koop">
+      <p class="sp-line"><a class="sp-theme" href="{{ brand_url }}">{{ s.brand }}</a>{% if s.size %} · {{ s.size }}{% endif %}</p>
+      <h1>{{ s.name }}</h1>
+    {% if b %}
+      <div class="sp-price"><strong class="sp-now">{{ b.total | eur }}</strong>{% if v.n_shops > 1 %}<span class="sp-stamp sp-shops"><b class="sp-stamp-n">{{ v.n_shops }}</b><small>winkels vergeleken</small></span>{% endif %}</div>
+      {% if v.unit %}<p class="sp-unit">{{ v.unit | unit_text }}{% if b.ship %} · zonder verzending{% endif %}</p>{% endif %}
+      {% if v.verdict %}<p class="sp-judge j-{{ v.verdict.cls[2:] }}">{{ v.verdict.label }}{% if v.st.avg90 and v.verdict.cls != 'v-top' %} · gemiddeld {{ v.st.avg90 | eur }} (90 dagen){% endif %}</p>
+      {% elif v.spread and v.spread >= 0.5 %}<p class="sp-judge j-good">{{ v.spread | eur }} goedkoper dan de duurste winkel</p>{% endif %}
+      <a class="btn btn-primary btn-lg btn-block sp-cta" data-go="{{ b.shop.name }}|{{ loc.country }}" href="{{ b.url }}" rel="{{ 'sponsored ' if b.paid }}nofollow noopener" target="_blank" aria-label="Naar {{ b.shop.name }}, {{ b.total | eur }}{{ ' (partnerlink)' if b.paid }}">Naar {{ b.shop.name }}{{ icon('external') }}</a>
+      {% if b.paid %}<p class="sp-paid">Partnerlink: koop je via deze knop, dan krijgen wij een commissie van {{ b.shop.name }}. Jij betaalt niets extra. <a href="{{ url('/hoe-we-vergelijken/#geld') }}">Meer uitleg</a></p>{% endif %}
+      <p class="pb-meta">{% if b.delivery %}Levertijd {{ b.delivery | lcfirst }} volgens {{ b.shop.name }} · {% endif %}{% if b.ship_known %}{{ 'Gratis verzending' if not b.ship else 'incl. ' ~ (b.ship | eur) ~ ' verzending' }} · {% else %}Verzending niet bekend · {% endif %}bijgewerkt {{ b.ts | nl_datetime }}{% if b.shop.source_note %}<span class="o-src">{{ b.shop.source_note }}</span>{% endif %}</p>
+    {% else %}
+      <div class="state state-oos">
+        <span class="state-ic" aria-hidden="true">{{ icon('store') }}</span>
+        <div><b>Nu nergens op voorraad</b><p>Geen van de winkels die we in {{ loc.country_name }} volgen, heeft dit product nu op voorraad.{% if v.st.ath %} Laagste prijs die we zagen: <span class="nw">{{ v.st.ath | eur }}</span> op {{ v.st.ath_date | nl_date }}.{% endif %}</p></div>
+      </div>
+    {% endif %}
+    </div>
+  </section>
+
+  {% if v.offers %}
+  <section class="sec-card" id="prijzen" aria-labelledby="h-compare">
+    <div class="sec-card-h">
+      <h2 id="h-compare">{% set n_off = v.offers | length %}Prijzen bij {{ n_off }} {{ 'winkel' if n_off == 1 else 'winkels' }} in {{ loc.country_name }}</h2>
+      <p class="fine">Laagste prijs eerst, met de verzendkosten naar {{ loc.country_name }} erbij{% if v.unknown_ship %}; bij een winkel zonder bekende verzendkosten is dat de prijs zonder verzending{% endif %}. Bij een knop met “Partnerlink” krijgen wij een commissie als je via die knop koopt; dat verandert de volgorde niet. <a href="{{ url('/hoe-we-vergelijken/') }}">Hoe we vergelijken</a></p>
+    </div>
+    <ol class="offers">
+      {% for o in v.offers %}{% set best = loop.first and o.in_stock %}
+      <li class="offer{% if best %} is-best{% endif %}{% if not o.in_stock %} oos{% endif %}">
+        <div class="o-who">{{ shop_logo(o.shop.name) }}<span class="o-name">{{ o.shop.name }}</span>{% if best and v.n_shops > 1 and v.best_sure %}<span class="tag tag-blue">Goedkoopst</span>{% endif %}</div>
+        <div class="o-final"><strong>{{ o.total | eur }}</strong>{% if o.in_stock or o.unit %}<span class="o-calc">{% if o.in_stock %}{% if o.ship_known and o.ship %}<span class="nw">{{ o.price | eur }}</span> + <span class="nw">{{ o.ship | eur }}</span> verzending{% elif o.ship_known %}Gratis verzending{% else %}Verzending niet bekend{% endif %}{% endif %}{% if o.unit %}{{ ' · ' if o.in_stock }}<span class="nw">{{ o.unit | unit_text }}</span>{% endif %}</span>{% endif %}{% if o.age_h > 12 %}<span class="o-chk">Gecontroleerd {{ o.age_h }} u geleden</span>{% endif %}{% if o.shop.source_note %}<span class="o-src">{{ o.shop.source_note }}</span>{% endif %}</div>
+        <div class="o-sub">{% if o.delivery and o.in_stock %}<span>Levertijd {{ o.delivery | lcfirst }}</span>{% endif %}<span class="o-st"><i class="dot-i{{ '' if o.in_stock else ' off' }}"></i>{{ 'Op voorraad' if o.in_stock else 'Niet op voorraad' }}</span>{% if o.paid %}<span class="o-paid">Partnerlink</span>{% endif %}</div>
+        {% set go = 'Naar ' ~ o.shop.name %}
+        <a class="btn {{ 'btn-primary' if best else 'btn-secondary' }} o-go" data-go="{{ o.shop.name }}|{{ loc.country }}" href="{{ o.url }}" rel="{{ 'sponsored ' if o.paid }}nofollow noopener" target="_blank" aria-label="{{ (go ~ ', ' ~ (o.total | eur)) if o.in_stock else go }}{{ ' (partnerlink)' if o.paid }}"><span class="o-go-l">{{ go }}</span>{{ icon('external') }}</a>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if v.n_shops < 2 %}<p class="fine mt">We vonden dit product nu bij één winkel. Zodra een tweede winkel het aanbiedt, vergelijken we de prijzen hier.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="sec-card" id="prijsverloop" aria-labelledby="h-chart">
+    <div class="sec-card-h">
+      <h2 id="h-chart">Prijsverloop</h2>
+      {% if v.chart %}<div class="pc-slot"></div>{% endif %}
+    </div>
+    {% if v.st.days %}
+    <dl class="pstats facts">
+      <div class="f-green"><dt>Laagste ooit</dt><dd><b>{{ v.st.ath | eur }}</b> <span>{{ v.st.ath_date | nl_date }}</span></dd></div>
+      {% if v.st.avg90 %}<div><dt>Gemiddeld</dt><dd><b>{{ v.st.avg90 | eur }}</b> <span>laatste 90 dagen</span></dd></div>{% endif %}
+      <div><dt>Hoogste</dt><dd><b>{{ v.st.high | eur }}</b> <span>{{ v.st.high_date | nl_date }}</span></dd></div>
+      <div><dt>Gemeten sinds</dt><dd><b>{{ v.st.first | nl_date }}</b> <span>{{ v.st.days }} {{ 'dag' if v.st.days == 1 else 'dagen' }}</span></dd></div>
+    </dl>
+    {% endif %}
+    {% if v.chart %}
+    <div class="chart" id="pchart">{{ v.chart | safe }}{{ v.chart_sm | safe }}<div class="tip" hidden></div></div>
+    <script type="application/json" id="chart-json">{{ v.chart_json | tojson }}</script>
+    {% else %}
+    <p class="fact-line">{% if v.st.days %}We meten deze prijs sinds {{ v.st.first | nl_date }}. De grafiek verschijnt na 7 dagen, ons oordeel over de prijs na 14 dagen.{% else %}We meten deze prijs vanaf vandaag. De grafiek verschijnt na 7 dagen.{% endif %}</p>
+    {% endif %}
+  </section>
+
+  <section class="sec-card sp-specs-open" aria-labelledby="h-specs">
+    <h2 class="sp-specs-h" id="h-specs">Productgegevens</h2>
+    <dl class="sp-specs-l">
+      <div><dt>Merk</dt><dd><a href="{{ brand_url }}">{{ s.brand }}</a></dd></div>
+      {% if cat %}<div><dt>Categorie</dt><dd><a href="{{ url('/' ~ cat.slug ~ '/') }}">{{ cat.name }}</a></dd></div>{% endif %}
+      {% if s.size %}<div><dt>Inhoud</dt><dd>{{ s.size }}</dd></div>{% endif %}
+      <div><dt>EAN</dt><dd>{{ s.ean }}</dd></div>
+    </dl>
+    <p class="fine mt">We tonen alleen merk, naam, inhoud en prijs: geen productbeschrijving en geen uitspraken over wat een product doet. Lees het etiket bij de winkel, en vraag raad aan je arts of apotheker als je twijfelt of een product voor jou geschikt is.</p>
+  </section>
+
+  {% if similar %}
+  <section class="sec sp-more" aria-labelledby="h-more" data-row><div class="sec-head"><h2 id="h-more">{{ more[0] }}</h2><div class="sec-tools"><a href="{{ url(more[2]) }}">{{ more[1] }}{{ icon('arrow') }}</a><span class="row-nav"><button type="button" class="btn btn-icon btn-sm row-prev" aria-label="Vorige" aria-controls="rij-meer">{{ icon('arrow') }}</button><button type="button" class="btn btn-icon btn-sm row-next" aria-label="Volgende" aria-controls="rij-meer">{{ icon('arrow') }}</button></span></div></div>
+    <div class="rlist rlist-row" id="rij-meer">{% for x in similar %}{{ card(x, loc) }}{% endfor %}</div></section>
+  {% endif %}
+</div>
+
+{% if b %}
+<div class="buybar" hidden>
+  <div class="wrap buybar-in">
+    {% if s.img %}<img src="{{ s.img }}" alt="" width="44" height="44" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+    <div class="buybar-t"><span class="buybar-n">{{ s.name }}</span><span class="buybar-p">{{ b.total | eur }}{% if b.paid %} <small class="buybar-paid">partnerlink</small>{% endif %}</span></div>
+    <a class="btn btn-primary" data-go="{{ b.shop.name }}|{{ loc.country }}" href="{{ b.url }}" rel="{{ 'sponsored ' if b.paid }}nofollow noopener" target="_blank" aria-label="Naar {{ b.shop.name }}, {{ b.total | eur }}{{ ' (partnerlink)' if b.paid }}">Naar {{ b.shop.name }}{{ icon('external') }}</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if v.chart %}<script src="{{ url('/static/chart.js') }}" defer></script>{% endif %}{% endblock %}

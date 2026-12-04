@@ -1,0 +1,1243 @@
+{
+ "_note": "De merken die in de catalogus mogen: merken die Belgische en Nederlandse online apotheken en drogisten verkopen en die geen geneesmiddelen zijn. cats = de eigen categorieën waarin we bij bol naar het merk zoeken. start_only = het merk telt alleen als de titel ermee begint (een gewoon woord). Merken met ook geregistreerde geneesmiddelen in het gamma (Bepanthen, A.Vogel, Valdispert, Vicks, Otrivin, D-Cure ...) staan er bewust niet in; wat toch een geneesmiddel lijkt, houdt goedkoopsteapotheek/rules.py tegen. only_roots = binnen EHBO alleen deze bol-categorieën (pleisters en verband, of thermometers en bloeddrukmeters).",
+ "brands": [
+  {
+   "name": "La Roche-Posay",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon",
+    "baby"
+   ],
+   "aliases": [
+    "La Roche Posay",
+    "Laroche-Posay",
+    "LRP"
+   ]
+  },
+  {
+   "name": "Vichy",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon"
+   ]
+  },
+  {
+   "name": "CeraVe",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon",
+    "baby"
+   ],
+   "aliases": [
+    "Cera Ve"
+   ]
+  },
+  {
+   "name": "Eucerin",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon"
+   ]
+  },
+  {
+   "name": "Avène",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon",
+    "baby"
+   ],
+   "aliases": [
+    "Avene",
+    "Eau Thermale Avène",
+    "Eau Thermale Avene"
+   ]
+  },
+  {
+   "name": "Bioderma",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon",
+    "baby"
+   ]
+  },
+  {
+   "name": "Uriage",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon",
+    "baby"
+   ]
+  },
+  {
+   "name": "A-Derma",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon",
+    "baby"
+   ],
+   "aliases": [
+    "A Derma",
+    "Aderma"
+   ]
+  },
+  {
+   "name": "Ducray",
+   "cats": [
+    "gezicht",
+    "lichaam"
+   ]
+  },
+  {
+   "name": "SVR",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Nuxe",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon"
+   ]
+  },
+  {
+   "name": "Caudalie",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon"
+   ]
+  },
+  {
+   "name": "Lierac",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon"
+   ]
+  },
+  {
+   "name": "Filorga",
+   "cats": [
+    "gezicht",
+    "lichaam"
+   ]
+  },
+  {
+   "name": "Louis Widmer",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon"
+   ],
+   "aliases": [
+    "Widmer"
+   ]
+  },
+  {
+   "name": "Cetaphil",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon",
+    "baby"
+   ]
+  },
+  {
+   "name": "Neutrogena",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon"
+   ]
+  },
+  {
+   "name": "Nivea",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon",
+    "baby"
+   ]
+  },
+  {
+   "name": "Sebamed",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "baby"
+   ]
+  },
+  {
+   "name": "Dermolin",
+   "cats": [
+    "lichaam",
+    "baby"
+   ]
+  },
+  {
+   "name": "Biodermal",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "zon"
+   ]
+  },
+  {
+   "name": "Physiogel",
+   "cats": [
+    "gezicht",
+    "lichaam"
+   ]
+  },
+  {
+   "name": "Weleda",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "baby",
+    "mond"
+   ]
+  },
+  {
+   "name": "Dr. Hauschka",
+   "cats": [
+    "gezicht",
+    "lichaam"
+   ],
+   "aliases": [
+    "Dr Hauschka",
+    "Hauschka"
+   ]
+  },
+  {
+   "name": "Bepanthol",
+   "cats": [
+    "gezicht",
+    "lichaam",
+    "baby"
+   ]
+  },
+  {
+   "name": "Rogé Cavaillès",
+   "cats": [
+    "lichaam"
+   ],
+   "aliases": [
+    "Roge Cavailles",
+    "Rogé Cavailles"
+   ]
+  },
+  {
+   "name": "Remescar",
+   "cats": [
+    "gezicht",
+    "lichaam"
+   ]
+  },
+  {
+   "name": "Institut Esthederm",
+   "cats": [
+    "gezicht",
+    "zon"
+   ],
+   "aliases": [
+    "Esthederm"
+   ]
+  },
+  {
+   "name": "Embryolisse",
+   "cats": [
+    "gezicht"
+   ]
+  },
+  {
+   "name": "Purol",
+   "cats": [
+    "lichaam"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "O'Keeffe's",
+   "cats": [
+    "lichaam"
+   ],
+   "aliases": [
+    "O’Keeffe’s",
+    "O Keeffe's",
+    "OKeeffe's",
+    "O'Keeffes",
+    "OKeeffes"
+   ]
+  },
+  {
+   "name": "Flexitol",
+   "cats": [
+    "lichaam"
+   ]
+  },
+  {
+   "name": "Gehwol",
+   "cats": [
+    "lichaam"
+   ]
+  },
+  {
+   "name": "Scholl",
+   "cats": [
+    "lichaam"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Bio-Oil",
+   "cats": [
+    "lichaam"
+   ],
+   "aliases": [
+    "Bio Oil"
+   ]
+  },
+  {
+   "name": "Vaseline",
+   "cats": [
+    "lichaam"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Labello",
+   "cats": [
+    "gezicht",
+    "lichaam"
+   ]
+  },
+  {
+   "name": "Carmex",
+   "cats": [
+    "gezicht",
+    "lichaam"
+   ]
+  },
+  {
+   "name": "Blistex",
+   "cats": [
+    "gezicht",
+    "lichaam"
+   ]
+  },
+  {
+   "name": "Burt's Bees",
+   "cats": [
+    "gezicht",
+    "lichaam"
+   ],
+   "aliases": [
+    "Burt’s Bees",
+    "Burts Bees"
+   ]
+  },
+  {
+   "name": "Kneipp",
+   "cats": [
+    "lichaam"
+   ]
+  },
+  {
+   "name": "ISDIN",
+   "cats": [
+    "gezicht",
+    "zon"
+   ],
+   "aliases": [
+    "Isdin"
+   ]
+  },
+  {
+   "name": "Heliocare",
+   "cats": [
+    "zon"
+   ]
+  },
+  {
+   "name": "Ladival",
+   "cats": [
+    "zon"
+   ]
+  },
+  {
+   "name": "Daylong",
+   "cats": [
+    "zon"
+   ]
+  },
+  {
+   "name": "P20",
+   "cats": [
+    "zon"
+   ],
+   "aliases": [
+    "Riemann P20"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Piz Buin",
+   "cats": [
+    "zon"
+   ]
+  },
+  {
+   "name": "Hawaiian Tropic",
+   "cats": [
+    "zon"
+   ]
+  },
+  {
+   "name": "Ambre Solaire",
+   "cats": [
+    "zon"
+   ],
+   "aliases": [
+    "Garnier Ambre Solaire"
+   ]
+  },
+  {
+   "name": "Australian Gold",
+   "cats": [
+    "zon"
+   ]
+  },
+  {
+   "name": "Davitamon",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Lucovitaal",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Solgar",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Vitals",
+   "cats": [
+    "supplementen"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Orthica",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Metagenics",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Omnibionta",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Supradyn",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Centrum",
+   "cats": [
+    "supplementen"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Elevit",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Pharma Nord",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Arkopharma",
+   "cats": [
+    "supplementen"
+   ],
+   "aliases": [
+    "Arkocaps",
+    "Arkogélules",
+    "Arkogelules"
+   ]
+  },
+  {
+   "name": "Forté Pharma",
+   "cats": [
+    "supplementen"
+   ],
+   "aliases": [
+    "Forte Pharma",
+    "FortéPharma"
+   ]
+  },
+  {
+   "name": "Physalis",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Biover",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Be-Life",
+   "cats": [
+    "supplementen"
+   ],
+   "aliases": [
+    "Be Life",
+    "BeLife"
+   ]
+  },
+  {
+   "name": "Mannavital",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Nutrisan",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Bional",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Bloem",
+   "cats": [
+    "supplementen"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Vitakruid",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Golden Naturals",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Flinndal",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Roter",
+   "cats": [
+    "supplementen"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Dagravit",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "AOV",
+   "cats": [
+    "supplementen"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Bonusan",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Springfield",
+   "cats": [
+    "supplementen"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Wapiti",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Promagnor",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Ixx Pharma",
+   "cats": [
+    "supplementen"
+   ],
+   "aliases": [
+    "IxX Pharma",
+    "IxxPharma"
+   ]
+  },
+  {
+   "name": "Pediakid",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Ymea",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Femibion",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Gynefam",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Oenobiol",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Priorin",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Vitanza",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Soria Natural",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "New Care",
+   "cats": [
+    "supplementen"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Floradix",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Lactibiane",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "PiLeJe",
+   "cats": [
+    "supplementen"
+   ],
+   "aliases": [
+    "Pileje"
+   ]
+  },
+  {
+   "name": "Minami",
+   "cats": [
+    "supplementen"
+   ]
+  },
+  {
+   "name": "Möller's",
+   "cats": [
+    "supplementen"
+   ],
+   "aliases": [
+    "Mollers",
+    "Möllers",
+    "Moller's"
+   ]
+  },
+  {
+   "name": "Mustela",
+   "cats": [
+    "baby",
+    "lichaam",
+    "zon"
+   ]
+  },
+  {
+   "name": "Zwitsal",
+   "cats": [
+    "baby"
+   ]
+  },
+  {
+   "name": "Naïf",
+   "cats": [
+    "baby",
+    "lichaam",
+    "zon"
+   ],
+   "aliases": [
+    "Naif"
+   ]
+  },
+  {
+   "name": "Pampers",
+   "cats": [
+    "baby"
+   ]
+  },
+  {
+   "name": "WaterWipes",
+   "cats": [
+    "baby"
+   ],
+   "aliases": [
+    "Water Wipes"
+   ]
+  },
+  {
+   "name": "Huggies",
+   "cats": [
+    "baby"
+   ]
+  },
+  {
+   "name": "Biolane",
+   "cats": [
+    "baby"
+   ]
+  },
+  {
+   "name": "Bübchen",
+   "cats": [
+    "baby"
+   ],
+   "aliases": [
+    "Bubchen",
+    "Buebchen"
+   ]
+  },
+  {
+   "name": "HiPP",
+   "cats": [
+    "baby"
+   ],
+   "aliases": [
+    "Hipp Babysanft"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Neutral",
+   "cats": [
+    "baby",
+    "lichaam"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Penaten",
+   "cats": [
+    "baby"
+   ]
+  },
+  {
+   "name": "Dodie",
+   "cats": [
+    "baby"
+   ]
+  },
+  {
+   "name": "Chicco",
+   "cats": [
+    "baby"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Lansinoh",
+   "cats": [
+    "baby",
+    "lichaam"
+   ]
+  },
+  {
+   "name": "Elmex",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Meridol",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Sensodyne",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Parodontax",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "GUM",
+   "cats": [
+    "mond"
+   ],
+   "aliases": [
+    "G.U.M",
+    "Sunstar GUM"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "TePe",
+   "cats": [
+    "mond"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Listerine",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Zendium",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Oral-B",
+   "cats": [
+    "mond"
+   ],
+   "aliases": [
+    "Oral B",
+    "OralB"
+   ]
+  },
+  {
+   "name": "Colgate",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Aquafresh",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Prodent",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Bluem",
+   "cats": [
+    "mond"
+   ],
+   "aliases": [
+    "BlueM",
+    "Blue M"
+   ]
+  },
+  {
+   "name": "CB12",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Curaprox",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Vitis",
+   "cats": [
+    "mond"
+   ],
+   "start_only": true
+  },
+  {
+   "name": "Interprox",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Lactona",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Corega",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Kukident",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Polident",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Biotène",
+   "cats": [
+    "mond"
+   ],
+   "aliases": [
+    "Biotene"
+   ]
+  },
+  {
+   "name": "Biorepair",
+   "cats": [
+    "mond"
+   ]
+  },
+  {
+   "name": "Hansaplast",
+   "cats": [
+    "ehbo",
+    "lichaam"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Leukoplast",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Compeed",
+   "cats": [
+    "ehbo",
+    "lichaam"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Nexcare",
+   "cats": [
+    "ehbo"
+   ],
+   "aliases": [
+    "3M Nexcare"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Steri-Strip",
+   "cats": [
+    "ehbo"
+   ],
+   "aliases": [
+    "Steri Strip",
+    "Steristrip"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Cutiplast",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Mepore",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Mepilex",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Cosmopor",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "DermaPlast",
+   "cats": [
+    "ehbo"
+   ],
+   "aliases": [
+    "Derma Plast"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Leukosilk",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Leukopor",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Opsite",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Tegaderm",
+   "cats": [
+    "ehbo"
+   ],
+   "aliases": [
+    "3M Tegaderm"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Urgo",
+   "cats": [
+    "ehbo"
+   ],
+   "start_only": true,
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Elastoplast",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "76951",
+    "35337",
+    "76653"
+   ]
+  },
+  {
+   "name": "Omron",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "10837",
+    "20978"
+   ]
+  },
+  {
+   "name": "Braun",
+   "cats": [
+    "ehbo"
+   ],
+   "start_only": true,
+   "only_roots": [
+    "10837",
+    "20978"
+   ]
+  },
+  {
+   "name": "Microlife",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "10837",
+    "20978"
+   ]
+  },
+  {
+   "name": "Beurer",
+   "cats": [
+    "ehbo"
+   ],
+   "start_only": true,
+   "only_roots": [
+    "10837",
+    "20978"
+   ]
+  },
+  {
+   "name": "Medisana",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "10837",
+    "20978"
+   ]
+  },
+  {
+   "name": "Withings",
+   "cats": [
+    "ehbo"
+   ],
+   "only_roots": [
+    "10837",
+    "20978"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+# GoedkoopsteApotheek: bouwplan en stand van zaken
+
+Werknotities voor wie verder bouwt (ook Claude na een onderbreking). Beslissingen staan vast tenzij Marvin ze wijzigt.
+
+## Beslissingen (3 en 4 dec 2026)
+- Naam GoedkoopsteApotheek, domeinen goedkoopsteapotheek.be en .nl (gekocht bij Junda op 4 dec 2026, DNS bij Cloudflare).
+  Geen .com: Marvin koos twee landdomeinen.
+- Elk land is een eigen site op zijn eigen domein, met dezelfde adressen. Hreflang tussen de twee; een melding voor wie
+  uit het andere land komt (tijdzone van het toestel), nooit een doorverwijzing.
+- Basis: Eau de Prix (zelfde pijplijn). Pakketnaam `goedkoopsteapotheek`, gegevens op de tak `data`.
+- Sleutels: Marvin koos op 4 dec voor eigen sleutels in deze repo (CLOUDFLARE_API_TOKEN, BOL_CLIENT_ID,
+  BOL_CLIENT_SECRET), niet de sleutels van de Eau de Prix-repo.
+- Productsleutel = EAN-13. Catalogus alleen uit merken van `config/brands.json`.
+- Adressen liggen vast zodra de site in Google staat (slug per product wordt nooit meer gewijzigd; `--reslug` alleen
+  ervoor).
+
+## Juridische grenzen (dubbele review van 4 dec 2026: Feitencontroleur + SEO-specialist)
+- Alleen parafarmacie: huidverzorging, zonnebrand, vitamines en supplementen, baby, mondverzorging, pleisters en
+  hulpmiddelen (thermometers, bloeddrukmeters).
+- Nooit geneesmiddelen, ook niet zonder voorschrift: een vergelijker met commissie is publieksreclame (Richtlijn
+  2001/83 art. 86; NL: CPG, vooraf goedkeuring en geen prijsaanbiedingen; BE: melding vooraf, KB 7 april 1995).
+- Geen zuigelingenmelk (Verordening 2016/127 art. 10).
+- Geen gezondheidsclaims: alleen merk, naam, inhoud en prijs; geen productteksten van winkels (Verordening 1924/2006,
+  BE KB 17/4/1980, NL CAG). Thema's per merk, soort product, huidtype en ingrediënt, nooit per kwaal.
+- Zichtbare commissiemelding bij elke knop die een partnerlink is, en een pagina over de rangschikking
+  (ACM, art. 6:193e-f BW; BE: omzetting van de Omnibus-richtlijn). Elke pagina toont hoeveel winkels we vergelijken en
+  wanneer de prijzen bijgewerkt zijn.
+- Overal: "Prijsvergelijker, geen apotheek", geen medisch advies. Geen apothekerskruis in het logo.
+- Colofon: naam, rechtsvorm, zetel, ondernemingsnummer, btw-nummer, RPR en e-mail.
+
+## Bronnen
+- bol Marketing Catalog API: categorieën opgezocht op bol.com op 4 dec 2026 (zie `config/site.json`). Bewust niet:
+  zelfzorgproducten (12559), ontsmettingsmiddelen (12601), CBD (50338), sportvoeding (14693), babyvoeding.
+- Partnerprogramma's (aan te vragen zodra de site live is): Farmaline (Awin, BE), PharmaMarket BE en NL (Daisycon,
+  16143 en 16144), Newpharma BE en NL en De Online Drogist (TradeTracker, met Marvins account), bol (website toevoegen
+  voor de site-ID's). Drogisterij.net: geen programma gevonden.
+- Verzendkosten per winkel pas invullen in `config/shops.json` als ze op de site van de winkel zijn nagekeken.
+
+## Later (niet nu)
+- Catalogus uitbreiden met producten die in minstens twee winkelfeeds zitten (dan de indeling van de winkels gebruiken
+  om geneesmiddelen te weren).
+- Luiers, haarverzorging, zelfzorghulpmiddelen (neussprays op zeewater, luizenmiddelen) na een aparte controle.
+- Frans voor België.
+
+## Stand
+- [x] Repo, code, tests, proefbouw met demodata nagekeken (desktop en mobiel) - 4 dec 2026
+- [ ] Marvin: 3 sleutels in GitHub (CLOUDFLARE_API_TOKEN, BOL_CLIENT_ID, BOL_CLIENT_SECRET)
+- [ ] Eerste echte ronde: catalogus en namen nakijken in het rapport, regels bijsturen
+- [ ] Cloudflare: domeinen actief, www naar het hoofddomein, info@ doorsturen, DNSSEC, Web Analytics
+- [ ] Search Console en Bing voor beide domeinen
+- [ ] Partnerprogramma's aanvragen, site-ID's van bol invullen

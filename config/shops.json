@@ -1,0 +1,116 @@
+{
+ "_note": "Winkels van GoedkoopsteApotheek. Geen crawler: prijzen komen uit de bol-API en uit affiliatefeeds op EAN (goedkoopsteapotheek/sources). Een winkel met een feed doet pas mee zodra het geheim van die feed bestaat en de winkel ons heeft goedgekeurd; tot dan levert hij niets en wordt hij niet getoond. Handelaars in een netwerkfeed die hier niet staan, worden vanzelf een winkel (data/auto_shops.json). Verzendkosten tellen pas mee als de site van de winkel ze bevestigt (verified/free_verified); tot dan 'Verzending niet bekend'. Een feed van een apotheek bevat ook geneesmiddelen: alleen EAN's uit onze catalogus tellen, en een rij die de winkel zelf als geneesmiddel indeelt, haalt het product van de site (goedkoopsteapotheek/rules.py).",
+ "shops": [
+  {
+   "id": "bol",
+   "trusted": true,
+   "name": "bol",
+   "kind": "generic",
+   "enabled": true,
+   "affiliate": true,
+   "_checked": "Alleen via de Marketing Catalog API van het bol-partnerprogramma (goedkoopsteapotheek/sources/bolapi.py), zodra de secrets BOL_CLIENT_ID en BOL_CLIENT_SECRET bestaan. Partnerlinks zodra bol_site_id per land is ingevuld (de site-ID van goedkoopsteapotheek.be en .nl in het partneraccount; staat in elke partnerlink, dus geen geheim). Nooit eigen ophaling van bol-pagina's (partnervoorwaarden art. 2.6 g).",
+   "countries": {
+    "BE": {
+     "base": "https://www.bol.com/be/nl/",
+     "bol_api": true,
+     "bol_site_id": "",
+     "ship_fee": 2.99,
+     "free_from": 25,
+     "verified": false,
+     "free_verified": true,
+     "delivery": "1-2 werkdagen",
+     "_checked": "15 nov 2026 (overgenomen van Clikkaboo), bol.com klantenservice 'Bezorgopties en -kosten': vanaf € 25 geen verzendkosten; onder € 25 € 2,99 als bol verzendt, geen extra kosten als een partner verzendt. We zien de verkoper niet, dus onder € 25 is de verzending onbekend."
+    },
+    "NL": {
+     "base": "https://www.bol.com/nl/nl/",
+     "bol_api": true,
+     "bol_site_id": "",
+     "ship_fee": 2.99,
+     "free_from": 25,
+     "verified": false,
+     "free_verified": true,
+     "delivery": "1-2 werkdagen",
+     "_checked": "15 nov 2026 (overgenomen van Clikkaboo), bol.com klantenservice 'Bezorgopties en -kosten': vanaf € 25 geen verzendkosten; onder € 25 € 2,99 als bol verzendt, geen extra kosten als een partner verzendt. We zien de verkoper niet, dus onder € 25 is de verzending onbekend."
+    }
+   },
+   "max_age_hours": 36,
+   "source_note": "Gegevens van bol, je bestelt bij bol",
+   "_bol_terms": "Partnervoorwaarden bol (26 feb 2026, nagekeken voor Clikkaboo op 15 nov 2026): art. 3.6 en API 3.7 prijzen actueel -> een bol-prijs ouder dan 36 uur tonen we niet; API 3.1 vermelden dat de gegevens van bol komen -> source_note bij elke bol-rij; art. 2.6 g geen spider."
+  },
+  {
+   "id": "farmaline",
+   "name": "Farmaline",
+   "kind": "generic",
+   "enabled": true,
+   "affiliate": true,
+   "_checked": "Awin: Farmaline BE (merchant 110550 volgens de review van 4 dec 2026: 12% nieuwe en 3,5% bestaande klanten, zuigelingenvoeding zonder commissie). Aan te vragen zodra de site live is; de prijzen komen er zodra het geheim AWIN_FEED bestaat. Nederland: na te gaan of er een eigen programma is.",
+   "countries": {
+    "BE": {
+     "base": "https://www.farmaline.be",
+     "feed": {"env": "AWIN_FEED", "merchant": "^farmaline(?!.*\\bnl\\b)"},
+     "ship_fee": 0, "free_from": 0, "verified": false, "delivery": ""
+    },
+    "NL": {
+     "base": "https://www.farmaline.nl",
+     "feed": {"env": "AWIN_FEED", "merchant": "^farmaline.*\\bnl\\b"},
+     "ship_fee": 0, "free_from": 0, "verified": false, "delivery": ""
+    }
+   }
+  },
+  {
+   "id": "pharmamarket",
+   "name": "PharmaMarket",
+   "kind": "generic",
+   "enabled": true,
+   "affiliate": true,
+   "_checked": "Daisycon: PharmaMarket BE (16143) en NL (16144), review van 4 dec 2026. De feed bevat ook geneesmiddelen zonder voorschrift: alleen EAN's uit onze catalogus tellen. Aan te vragen zodra de site live is; prijzen zodra het geheim DAISYCON_FEED bestaat.",
+   "countries": {
+    "BE": {
+     "base": "https://www.pharmamarket.be",
+     "feed": {"env": "DAISYCON_FEED", "merchant": "pharmamarket(?!.*\\bnl\\b)"},
+     "ship_fee": 0, "free_from": 0, "verified": false, "delivery": ""
+    },
+    "NL": {
+     "base": "https://www.pharmamarket.nl",
+     "feed": {"env": "DAISYCON_FEED", "merchant": "pharmamarket.*\\bnl\\b"},
+     "ship_fee": 0, "free_from": 0, "verified": false, "delivery": ""
+    }
+   }
+  },
+  {
+   "id": "newpharma",
+   "name": "Newpharma",
+   "kind": "generic",
+   "enabled": true,
+   "affiliate": true,
+   "_checked": "TradeTracker: Newpharma BE en NL (review van 4 dec 2026; het NL-programma verbiedt SEA en Google Shopping, dat doen we niet). Aan te vragen met Marvins TradeTracker-account zodra de site live is; prijzen zodra de feedgeheimen bestaan (een feed per campagne).",
+   "countries": {
+    "BE": {
+     "base": "https://www.newpharma.be",
+     "feed": {"env": "TT_NEWPHARMA_BE"},
+     "ship_fee": 0, "free_from": 0, "verified": false, "delivery": ""
+    },
+    "NL": {
+     "base": "https://www.newpharma.nl",
+     "feed": {"env": "TT_NEWPHARMA_NL"},
+     "ship_fee": 0, "free_from": 0, "verified": false, "delivery": ""
+    }
+   }
+  },
+  {
+   "id": "deonlinedrogist",
+   "name": "De Online Drogist",
+   "kind": "generic",
+   "enabled": true,
+   "affiliate": true,
+   "_checked": "TradeTracker: De Online Drogist NL/BE (review van 4 dec 2026; geen SEA of cashback, dat doen we niet). Aan te vragen met Marvins TradeTracker-account zodra de site live is; prijzen zodra het feedgeheim bestaat. België pas toevoegen als de verzending naar België op hun site is nagekeken.",
+   "countries": {
+    "NL": {
+     "base": "https://www.deonlinedrogist.nl",
+     "feed": {"env": "TT_DEONLINEDROGIST_NL"},
+     "ship_fee": 0, "free_from": 0, "verified": false, "delivery": ""
+    }
+   }
+  }
+ ]
+}

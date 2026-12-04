@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "macros.html" import row, compare_line %}
+{% from "icons.html" import icon %}
+{% block title %}{{ site.name }}: vergelijk prijzen van apotheekproducten in {{ loc.country_name }}{% endblock %}
+{% block description %}Gratis prijsvergelijker voor {{ loc.country_name }}: vergelijk de prijs van {{ n_products | nl_int }} producten voor huid, zon, baby en mond en van vitamines bij {{ n_shops }} {{ 'winkel' if n_shops == 1 else 'winkels' }}, met de prijs per eenheid en het prijsverloop. Geen apotheek, geen geneesmiddelen.{% endblock %}
+{% block head %}{% set org_id = site_url ~ "#organisatie" %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Organization", "@id": org_id, "name": site.name, "alternateName": loc.domain, "legalName": company_name, "url": site_url, "logo": site_url ~ "icon-512.png", "email": loc.contact_email, "description": "Gratis prijsvergelijker voor parafarmacie in België en Nederland. Geen apotheek."} | tojson }}</script>
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "WebSite", "name": site.name, "alternateName": loc.domain, "url": site_url, "inLanguage": loc.lang ~ "-" ~ loc.country, "publisher": {"@id": org_id}} | tojson }}</script>{% endblock %}
+{% block content %}
+<section class="home-intro">
+  <h1>Vergelijk prijzen van apotheekproducten in {{ loc.country_name }}</h1>
+  <p class="home-sub">Huidverzorging, zonnebrand, vitamines, baby en mond · {{ n_products | nl_int }} producten · {{ compare_line(loc, shops_live, n_shops) }}</p>
+</section>
+
+<nav class="chip-row bleed" aria-label="Categorieën">
+  {% for c in categories %}<a class="chip" href="{{ url('/' ~ c.slug ~ '/') }}">{{ c.name }}</a>{% endfor %}<a class="chip" href="{{ url('/deals/') }}">Deals</a>
+</nav>
+
+{% if not n_products %}
+<div class="state mt"><span class="state-ic" aria-hidden="true">{{ icon('store') }}</span><div><b>De eerste prijzen komen eraan</b><p>We zijn net begonnen met het verzamelen van prijzen in {{ loc.country_name }}. Binnen een dag staan hier de eerste producten met hun prijs.</p></div></div>
+{% endif %}
+
+{% if spread %}{{ row('verschil', 'Grootste prijsverschil', spread, loc, ('Alle deals', url('/deals/')), 'Hier scheelt de goedkoopste winkel het meest met de duurste', 'spread') }}{% endif %}
+{% if drops %}{{ row('deals', 'Nu onder hun gemiddelde prijs', drops, loc, ('Alle deals', url('/deals/')), 'Vergeleken met het gemiddelde van de laatste 90 dagen') }}{% endif %}
+{% for c, items in cat_rows %}{{ row(c.slug, c.name, items, loc, ('Bekijk alles', url('/' ~ c.slug ~ '/')), 'De populairste producten eerst') }}{% endfor %}
+
+{% if themes %}
+<section class="sec"><div class="sec-head"><h2>Zoek op soort product</h2></div>
+  <nav class="chips" aria-label="Soorten producten">{% for name, href in themes %}<a class="chip" href="{{ url(href) }}">{{ name }}</a>{% endfor %}</nav></section>
+{% endif %}
+
+{% if brands %}
+<section class="sec"><div class="sec-head"><h2>Merken</h2><a href="{{ url('/merken/') }}">Alle merken{{ icon('arrow') }}</a></div>
+  <nav class="chip-row bleed" aria-label="Merken">{% for name, items in brands %}<a class="chip" href="{{ url('/merk/' ~ (name | slug) ~ '/') }}">{{ name }}</a>{% endfor %}</nav></section>
+{% endif %}
+
+<section class="sec home-how" aria-labelledby="h-how">
+  <h2 id="h-how">Zo vergelijken we</h2>
+  <ul class="how-list">
+    <li><b>Hetzelfde product.</b> We vergelijken op EAN, de streepjescode: zelfde merk, zelfde product, zelfde inhoud.</li>
+    <li><b>Laagste prijs eerst.</b> Met de verzendkosten naar {{ loc.country_name }} erbij als de winkel ze bekendmaakt, en de prijs per 100 ml of per stuk. Een winkel kan geen plaats kopen.</li>
+    <li><b>Geen apotheek.</b> We verkopen niets en geven geen advies. Geneesmiddelen vergelijken we niet.</li>
+  </ul>
+  <p class="fine"><a href="{{ url('/hoe-we-vergelijken/') }}">Meer over hoe we vergelijken en hoe we geld verdienen</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,163 @@
+name: Prijzen ophalen en sites publiceren
+
+on:
+  schedule:
+    # 4 rondes per dag. UTC 5:47, 10:47, 15:47, 19:47 = Brussel 6:47, 11:47, 16:47, 20:47 in de winter.
+    # Een andere minuut dan Eau de Prix (:20): de sites delen de bol-sleutels en bol telt de oproepen per sleutel.
+    - cron: "47 5,10,15,19 * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Minuten voor het ophalen van prijzen (hoogstens 30)"
+        default: "10"
+      catalog:
+        description: "Catalogus nu verversen (anders wekelijks)"
+        type: boolean
+        default: false
+      reslug:
+        description: "Elk product een nieuw adres uit zijn naam (alleen voor de site in Google staat)"
+        type: boolean
+        default: false
+  # Een wijziging aan de site op main gaat vanzelf live: eerst de tests, dan bouwen met de prijzen van de laatste ronde.
+  # Met [ronde] in de commitboodschap haalt zo'n push ook prijzen op, met [catalogus] ververst hij ook de catalogus,
+  # met [reslug] krijgt elk product een nieuw adres uit zijn naam.
+  push:
+    branches: [main]
+    paths: ["goedkoopsteapotheek/**", "templates/**", "static/**", "public/**", "functions/**", "config/**", "tests/**", "requirements.txt", ".github/workflows/site.yml"]
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY }}
+      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      # a full round: a scheduled or manual run, or a push that asks for it
+      ROUND: ${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[ronde]') || contains(github.event.head_commit.message, '[catalogus]') || contains(github.event.head_commit.message, '[reslug]') }}
+      FRESH_CATALOG: ${{ inputs.catalog == true || contains(github.event.head_commit.message, '[catalogus]') }}
+      RESLUG: ${{ inputs.reslug == true || contains(github.event.head_commit.message, '[reslug]') }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Tests
+        run: |
+          pip install pytest
+          python -m pytest -q
+
+      - name: Data-branch ophalen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf data
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$url" data >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch data "$url" data
+          else
+            mkdir -p data && git -C data init -q -b data && git -C data remote add origin "$url"
+          fi
+          printf '*.tmp\n' > data/.gitignore
+
+      # De catalogus komt uit bol (populaire producten per categorie en per merk); hij wordt wekelijks ververst.
+      # Zolang er nog geen catalogus is, probeert elke run het, ook na een gewone push.
+      - name: Catalogus bijwerken (wekelijks)
+        env:
+          BOL_CLIENT_ID: ${{ secrets.BOL_CLIENT_ID }}
+          BOL_CLIENT_SECRET: ${{ secrets.BOL_CLIENT_SECRET }}
+        run: |
+          if [ "$ROUND" != "true" ] && [ -s data/catalog.json ]; then echo "Push zonder [ronde]: de catalogus blijft zoals hij is."; exit 0; fi
+          args="--if-older-than 7"
+          if [ "$FRESH_CATALOG" = "true" ]; then args=""; fi
+          if [ "$RESLUG" = "true" ]; then args="$args --reslug"; fi
+          python -m goedkoopsteapotheek.catalog $args
+
+      # Na een gewone wijziging aan de site (push) worden geen prijzen opgehaald: de site wordt herbouwd met de laatste prijzen.
+      - name: Prijzen ophalen
+        env:
+          BOL_CLIENT_ID: ${{ secrets.BOL_CLIENT_ID }}
+          BOL_CLIENT_SECRET: ${{ secrets.BOL_CLIENT_SECRET }}
+          BOL_SITE_ID: ${{ secrets.BOL_SITE_ID }}
+          AWIN_FEED: ${{ secrets.AWIN_FEED }}             # de link uit Awin Create-a-Feed: elke winkel die ons goedkeurt
+          DAISYCON_FEED: ${{ secrets.DAISYCON_FEED }}
+          TT_NEWPHARMA_BE: ${{ secrets.TT_NEWPHARMA_BE }}
+          TT_NEWPHARMA_NL: ${{ secrets.TT_NEWPHARMA_NL }}
+          TT_DEONLINEDROGIST_NL: ${{ secrets.TT_DEONLINEDROGIST_NL }}
+        run: |
+          if [ ! -s data/catalog.json ]; then echo "Nog geen catalogus (bol-sleutels ontbreken?): geen prijzen deze ronde."; exit 0; fi
+          if [ "$ROUND" != "true" ] && [ -s data/latest.json ]; then echo "Push zonder [ronde]: geen prijzen opgehaald."; exit 0; fi
+          python -m goedkoopsteapotheek.collect --budget-minutes "${{ inputs.minutes || vars.COLLECT_MINUTES || 10 }}"
+
+      - name: Cloudflare instellen (projecten, opslag, eigen domeinen)
+        if: env.HAS_CF == 'true'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ALERTS_ADMIN_SECRET: ${{ secrets.ALERTS_ADMIN_SECRET }}
+        run: python -m goedkoopsteapotheek.cloud
+
+      - name: Sites bouwen
+        run: python -m goedkoopsteapotheek.build --out dist
+
+      - name: Publiceren op Cloudflare Pages (een project per land)
+        if: env.HAS_CF == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || env.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python -c "import json; [print(s['dir'], s['project']) for s in json.load(open('dist/sites.json'))]" > sites.txt
+          while read -r dir project; do
+            npx --yes wrangler@4 pages project create "$project" --production-branch=main >/dev/null 2>&1 || true
+            npx --yes wrangler@4 pages deploy "dist/$dir" --project-name="$project" --branch=main --commit-dirty=true
+          done < sites.txt
+
+      - name: Sites als download (nog geen Cloudflare-sleutel)
+        if: env.HAS_CF != 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: sites
+          path: dist
+          retention-days: 3
+
+      - name: Gewijzigde pagina's melden (IndexNow)
+        if: env.HAS_CF == 'true' && env.ROUND == 'true'
+        run: python -m goedkoopsteapotheek.indexnow --dist dist || true
+
+      - name: Doorkliks bewaren
+        if: env.HAS_CF == 'true' && env.ROUND == 'true'
+        continue-on-error: true
+        env:
+          ALERTS_ADMIN_SECRET: ${{ secrets.ALERTS_ADMIN_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}   # the key to the counts is derived from it (cloud.py)
+        run: python -m goedkoopsteapotheek.clicks
+
+      - name: Data bewaren
+        if: always()
+        run: |
+          cd data
+          git config user.name "goedkoopsteapotheek-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -q -m "data $(date -u +%Y-%m-%dT%H:%MZ)"
+          if git rev-parse --verify -q HEAD >/dev/null; then git push -q origin data; fi
+
+      - name: Samenvatting
+        if: always()
+        run: python -m goedkoopsteapotheek.report >> "$GITHUB_STEP_SUMMARY" || true

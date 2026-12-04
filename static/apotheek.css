@@ -1,0 +1,62 @@
+/* GoedkoopsteApotheek: the design system of Clikkaboo (base.css), in its own colours. Deep green for the header, the footer
+   and the links; a burnt orange for the one main action per block; mint for the menu bar and the accents. Green stays the
+   colour of an advantage (lowest price, saving). No pharmacy cross anywhere: the site is a price comparer, not a pharmacy.
+   Only colour variables and a few blocks of its own; everything else is base.css. */
+:root{
+  --bg:#f6faf8; --surface:#ffffff; --panel:#edf4f1; --panel-2:#e1ece8; --panel-3:#d2e1db; --panel-4:#bfd3cb; --zebra:#f8fbfa;
+  --ink:#10201f; --ink-2:#4c5f5c; --muted:#4c5f5c;
+  --head-bg:#0e4d45; --band:#0e4d45; --band-2:#0a3832; --band-btn:#17635a; --band-ink:#d5ebe6;
+  --cta:#c2410c; --cta-hover:#9a3412; --red:#9a3412; --red-2:#c2410c; --red-soft:#ffe8dc; --red-dot:#ea580c;
+  --blue:#0e6b5f; --blue-2:#0e6b5f; --blue-dark:#0a4d44; --blue-soft:#d7f0ea; --blue-tint:#eef9f6;
+  --yellow:#bfe8d8; --yellow-ink:#0a3832; --yellow-soft:#e6f6ef; --rrp:#7cc7ae; --orange-dot:#f79009;
+  --line:#dbe7e3; --line-2:#c9dad5; --outline:#6f8f88;
+  --field-line:#5f7a75;
+  --scrim:rgba(16,32,31,.45);
+  --shadow:0 1px 2px rgba(16,32,31,.05); --shadow-pop:0 4px 16px rgba(16,32,31,.08); --shadow-cta:0 1px 2px rgba(154,52,18,.25);
+}
+::selection{background:var(--yellow);color:var(--yellow-ink)}
+/* the line above the header, on every page: what the site is and is not */
+.topnote{margin:0;background:var(--band-2);color:var(--band-ink);font:500 12px/16px var(--font-body);text-align:center}
+.topnote .wrap{display:block;padding-top:6px;padding-bottom:6px}
+.topnote b{color:#fff;font-weight:700}
+/* the menu bar: mint with dark text; the deals pill in the header's green */
+.nav{background:linear-gradient(90deg,#cdeee0,#e2f6ee)}
+.nav-pill{background:var(--band)}
+/* the logo is a wide word: on a phone it gets the room next to the country choice, on a wide screen a little more height */
+@media (max-width:479px){.bar>.logo{width:min(236px,100%)}}
+@media (min-width:480px){.top .logo-svg{height:46px}}
+.land-b.on{cursor:default}
+/* the note for a visitor from the other country: a quiet band under the menu, never a redirect */
+.land-note{background:var(--yellow-soft);border-bottom:1px solid var(--line-2);color:var(--ink)}
+.land-note-in{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;font-size:14px;line-height:20px}
+.land-note-in p{flex:1 1 260px}
+.land-note a{font-weight:700}
+/* the start page */
+.home-intro h1{letter-spacing:-.015em;max-width:24ch}
+.home-how .how-list{list-style:none;margin:10px 0 8px;padding:0;display:grid;gap:10px}
+@media (min-width:768px){.home-how .how-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.home-how .how-list li{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);padding:14px 16px;color:var(--ink-2)}
+.home-how .how-list b{display:block;color:var(--ink);margin-bottom:2px}
+.cmp-line{margin-top:6px}
+/* the card: the price per unit next to the price, and the partner note under the button, small but readable */
+.pq-unit{font:600 12px/16px var(--font-body);color:var(--ink-2);white-space:nowrap}
+.pq-src{color:var(--ink-2)}
+.pcard-img{background:#fff}
+/* the product page: "n winkels vergeleken" next to the price, in green instead of the saving stamp */
+.sp-stamp.sp-shops{border-color:var(--blue);background:var(--blue-tint);color:var(--blue);transform:none}
+.sp-photo .sp-img img{object-fit:contain;background:#fff}
+.sp-unit{margin-top:4px;font:600 14px/20px var(--font-body);color:var(--ink-2)}
+.sp-paid{margin-top:8px;font-size:12px;line-height:17px;color:var(--ink-2)}
+.o-logo{background:var(--blue-soft);color:var(--blue-dark);font-size:11px;letter-spacing:.02em}
+.o-paid{display:inline-flex;align-items:center;padding:1px 6px;border-radius:var(--r-chip);background:var(--panel-2);color:var(--ink-2);font:600 11px/16px var(--font-body)}
+.sp-judge.j-ok{color:var(--ink-2)}
+.buybar-paid{font:500 11px/14px var(--font-body);color:var(--ink-2)}
+/* the product facts are always open: they are short */
+.sp-specs-open{padding:16px 0 12px}
+.sp-specs-open .sp-specs-h{padding:0 16px 8px}
+.sp-specs-open>.fine{padding:0 16px}
+@media (min-width:768px){.sp-specs-open{padding:24px 0 16px}.sp-specs-open .sp-specs-h{padding:0 24px 10px}.sp-specs-open>.fine{padding:0 24px}}
+/* a sideways row is a flex box, not a grid: there the card is a plain column, so a name of three lines pushes the lines
+   under it down instead of running over them */
+.rlist.rlist-row>.pcard-v5{display:flex}
+.rlist.rlist-row>.pcard-v5>.pq{margin-top:auto;align-self:stretch}
