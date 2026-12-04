@@ -80,3 +80,22 @@ def test_catalog_calls():
     assert path == "/products/lists/popular" and params["category-id"] == "12493" and params["page"] == 2 and params["page-size"] == 50
     bolapi.details(r, N, "NL")
     assert r.seen[1][0] == f"/products/{N}" and r.seen[1][1]["include-specifications"] == "true"
+
+
+def test_a_refused_key_pair_is_described_without_showing_it():
+    class Http:
+        def post(self, *a, **kw):
+            class R:
+                status_code = 401
+
+                def json(self):
+                    return {"error": "invalid_client"}
+            return R()
+    swapped = bolapi.Bol("s3cr3t-Value_that-is-long-and-random-1234567890", "0f8fad5b-d9cb-469f-a165-70867728950e", http=Http())
+    try:
+        swapped._token()
+        raise AssertionError("no error")
+    except bolapi.BolError as e:
+        text = str(e)
+    assert "invalid_client" in text and "swapped?" in text and "does not have the form of a client ID" in text
+    assert "s3cr3t" not in text and "0f8fad5b" not in text

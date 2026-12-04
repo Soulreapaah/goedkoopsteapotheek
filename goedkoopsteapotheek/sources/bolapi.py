@@ -15,6 +15,7 @@ a token lasts about 5 minutes and must be reused (the token service bans address
 Per run: the products of the catalogue in the run's priority order. A bol price younger than FRESH_HOURS is not asked
 again, and a product bol does not sell (404) waits MISS_DAYS before the next try.
 """
+import re
 import time
 from datetime import datetime, timedelta
 from urllib.parse import quote, urlparse
@@ -57,10 +58,22 @@ class Bol:
             return self.token
         r = self.http.post(TOKEN_URL, auth=(self.id, self.secret), headers={"Accept": "application/json", "Content-Length": "0"}, timeout=30)
         if r.status_code != 200:
-            raise BolError(f"no token: HTTP {r.status_code}{self._reason(r)} (check BOL_CLIENT_ID and BOL_CLIENT_SECRET)")
+            raise BolError(f"no token: HTTP {r.status_code}{self._reason(r)} (check BOL_CLIENT_ID and BOL_CLIENT_SECRET; {self._shape()})")
         data = r.json()
         self.token, self.expires = data["access_token"], time.time() + int(data.get("expires_in") or 299)
         return self.token
+
+    def _shape(self):
+        """What a refused pair of keys looks like, without showing them: bol's client ID has the form of a UUID and its
+        secret does not, so two keys pasted into each other's place (or one key pasted twice) can be told from the log."""
+        uuid = lambda v: bool(re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", v))
+        hints = [f"the ID {'has' if uuid(self.id) else 'does not have'} the form of a client ID",
+                 f"the secret {'has the form of a client ID: swapped?' if uuid(self.secret) else 'has not the form of an ID'}"]
+        if self.id and self.id == self.secret:
+            hints.append("both are the same value")
+        if re.search(r"\s", self.id + self.secret):
+            hints.append("a key holds a space or a line break inside")
+        return "; ".join(hints)
 
     def _reason(self, r):
         """bol's own word for a refused token ("invalid_client", ...), for the run's report: short, and never a key."""
