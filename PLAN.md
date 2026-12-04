@@ -44,8 +44,15 @@ Werknotities voor wie verder bouwt (ook Claude na een onderbreking). Beslissinge
 
 ## Stand
 - [x] Repo, code, tests, proefbouw met demodata nagekeken (desktop en mobiel) - 4 dec 2026
-- [ ] Marvin: 3 sleutels in GitHub (CLOUDFLARE_API_TOKEN, BOL_CLIENT_ID, BOL_CLIENT_SECRET)
+- [x] Beide Pages-projecten, DNS en de gedeelde KV staan er; beide domeinen zijn actief (4 dec 2026)
+- [x] Cloudflare (4 dec 2026): www naar het hoofddomein (301), info@ van beide domeinen naar Marvins Gmail,
+      Web Analytics en Crawler Hints aan. DNSSEC bewust niet: weinig winst voor deze site, en een fout DS-record
+      bij Junda maakt het domein onbereikbaar.
+- [x] Search Console (4 dec 2026): domeinproperty voor .be en .nl, bevestigd met een TXT-record in Cloudflare
+      (laten staan), sitemap van beide ingediend.
+- [x] bol: site-ID's 1567436 (.be) en 1567443 (.nl) staan in `config/shops.json` (status bij bol: Nieuw).
+- [ ] Marvin: BOL_CLIENT_ID en BOL_CLIENT_SECRET opnieuw plakken (op 4 dec stond twee keer dezelfde waarde;
+      bol antwoordt `invalid_client`). CLOUDFLARE_API_TOKEN werkt.
+- [ ] Bing Webmaster: beide sites toevoegen (meta `msvalidate.01` en BingSiteAuth.xml staan klaar), sitemaps indienen
 - [ ] Eerste echte ronde: catalogus en namen nakijken in het rapport, regels bijsturen
-- [ ] Cloudflare: domeinen actief, www naar het hoofddomein, info@ doorsturen, DNSSEC, Web Analytics
-- [ ] Search Console en Bing voor beide domeinen
-- [ ] Partnerprogramma's aanvragen, site-ID's van bol invullen
+- [ ] Partnerprogramma's aanvragen zodra er producten op de site staan (zie Bronnen); de Daisycon-meta staat er al

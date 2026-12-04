@@ -12,7 +12,10 @@
  },
  "bot_user_agent": "GoedkoopsteApotheekBot/0.1 (+{base_url}/hoe-we-vergelijken/)",
  "indexnow_key": "32a4aa4db2e357229313ba54b194d342",
- "verification_meta": [],
+ "verification_meta": [
+  {"_for": "Bing Webmaster Tools (account van Marvin, zelfde code als Clikkaboo; ook public/BingSiteAuth.xml)", "name": "msvalidate.01", "content": "CDF16B86D7F40BEEE31041DB70A356AB"},
+  {"_for": "Daisycon (code van het publisheraccount, zelfde als Clikkaboo en Eau de Prix; nodig om de twee domeinen als mediabron te bevestigen)", "name": "c3cd7440d50ada4", "content": "0db1e146f966daa6571705c0a58a020c"}
+ ],
  "same_as": [],
  "locales": [
   {
