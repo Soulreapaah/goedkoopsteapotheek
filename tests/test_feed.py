@@ -58,6 +58,14 @@ def test_a_row_the_shop_files_as_a_medicine_is_never_an_offer():
     assert not feed.FLAGGED
 
 
+def test_a_shop_that_calls_our_product_a_set_still_counts():
+    feed.forget()
+    feed.want(CAT)
+    rows = [f"Farmaline BE,CeraVe Hydraterende Gezichtscrème 52ml (set),14.50,https://www.awin1.com/a?b=1,{A},1,new,EUR,https://www.farmaline.be/p/1,,Huid"]
+    obs, rep = feed.parse(feed._wanted_rows(io.BytesIO(text(rows).encode())), "farmaline", "BE", CAT)
+    assert [o["n"] for o in obs] == [A] and "blocked_rows" not in rep and not feed.FLAGGED
+
+
 def test_collect_and_adopt_a_new_merchant(monkeypatch, clean_data):
     feed.forget()
     feed.want(CAT)

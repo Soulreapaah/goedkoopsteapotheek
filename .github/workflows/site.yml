@@ -9,7 +9,7 @@ on:
     inputs:
       minutes:
         description: "Minuten voor het ophalen van prijzen (hoogstens 30)"
-        default: "10"
+        default: "25"
       catalog:
         description: "Catalogus nu verversen (anders wekelijks)"
         type: boolean
@@ -102,7 +102,7 @@ jobs:
         run: |
           if [ ! -s data/catalog.json ]; then echo "Nog geen catalogus (bol-sleutels ontbreken?): geen prijzen deze ronde."; exit 0; fi
           if [ "$ROUND" != "true" ] && [ -s data/latest.json ]; then echo "Push zonder [ronde]: geen prijzen opgehaald."; exit 0; fi
-          python -m goedkoopsteapotheek.collect --budget-minutes "${{ inputs.minutes || vars.COLLECT_MINUTES || 10 }}"
+          python -m goedkoopsteapotheek.collect --budget-minutes "${{ inputs.minutes || vars.COLLECT_MINUTES || 25 }}"
 
       - name: Cloudflare instellen (projecten, opslag, eigen domeinen)
         if: env.HAS_CF == 'true'

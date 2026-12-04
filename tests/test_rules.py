@@ -52,3 +52,13 @@ def test_a_shop_category_tells_a_medicine():
     assert rules.feed_category_blocked("Baby > Zuigelingenmelk")
     assert rules.feed_category_blocked("Huidverzorging > Gezicht > Dagcrème") is None
     assert rules.feed_category_blocked("") is None
+
+
+def test_what_the_first_round_showed_is_kept_out():
+    for title, kind in [("Pharma Nord Bio-Rode Gist Rijst 60 tabletten", "grijze zone"), ("Lucovitaal 5-HTP 250 mg 120 capsules", "grijze zone"),
+                        ("Scholl Voetschimmel Spray Schoenen 250ml", "grijze zone"), ("Scholl Eeltpleisters - 40% Salicylzuur - 4 Stuks", "grijze zone"),
+                        ("Arkopharma Arkorelax Slaap & Angst 30 tabletten", "grijze zone"), ("Zwitsal - SET - Zinkzalf + Zachte crème + Bodylotion", "set"),
+                        ("Vitis Whitening Tandpasta + Mondwater Pakket", "set")]:
+        assert rules.blocked(title)[0] == kind, title
+    for title in ["Biodermal Zonnecrème Gezicht - 2 x 50 ml - Voordeelverpakking", "Kneipp Reset Douchegel 200 ml", "Hansaplast Sunset Pleisters"]:
+        assert rules.blocked(title) is None, title

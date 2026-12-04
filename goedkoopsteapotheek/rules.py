@@ -7,7 +7,7 @@
 - Infant formula and follow-on milk (Regulation 2016/127 art. 10: no advertising to the public, no price promotions).
 - What is in a grey zone or needs claims we will not make: CBD, melatonin, nicotine, disinfectants (biocides or
   medicines), slimming and potency products.
-- Gift sets and advent calendars: not one product that compares.
+- Gift sets, bundles and advent calendars: not one product that compares.
 
 blocked(title) is asked for every bol title and for every shop's own title of the same EAN (feeds); feed_category_blocked
 for the category a shop files the product under. One hit and the product is left out everywhere (data/blocked.json).
@@ -66,10 +66,18 @@ GREY = [
     "cbd", "cannabi\\w*", "hennepolie", "hemp\\s?oil", "melatonine?", "nicotinezakjes", "snus", "afslank\\w*", "vetverbrander\\w*",
     "fatburner\\w*", "eetlustremmer\\w*", "libido", "erectie\\w*", "potentie\\w*", "testosteron\\w*", "viagra", "kamagra",
     "ontsmet\\w*", "desinfect\\w*", "handalcohol", "alcohol\\s?70", "dettol",
+    # first round of 4 dec 2026: red yeast rice holds a statin (monacolin K), 5-HTP is a medicine in some countries,
+    # sprays against foot fungus are biocides, and corn plasters, wart and nail fungus products are self-care medical
+    # devices or medicines (to be checked apart, later). A supplement named after a complaint claims to treat it.
+    "rode\\s+gist\\w*", "red\\s+yeast\\w*", "monacolin\\w*", "5-?htp", "griffonia", "voetschimmel\\w*", "schimmelnagel\\w*",
+    "nagelschimmel\\w*", "kalknagel\\w*", "wrat(?:ten\\w*)?", "eeltpleisters?", "likdoorn\\w*", "angst\\w*",
+    "pijnlijke\\s+menstruatie", "menstruatiepijn\\w*",
 ]
 SETS = [
     "gift\\s?sets?", "giftbox", "geschenksets?", "geschenkverpakking", "geschenkdoos", "cadeausets?", "cadeau\\s?box",
     "cadeauverpakking", "coffret", "adventskalender", "advent\\s?calendar", "kerstpakket", "tester", "proefverpakking",
+    # several products sold as one: no shop sells the same pack, so there is nothing to compare
+    "sets?", "\\w*pakket(?:ten)?", "bundel", "combideal", "combi\\s?pack",
 ]
 RULES = [("geneesmiddel", _rx(SUBSTANCES + MEDICINE_BRANDS)), ("zuigelingenvoeding", _rx(FORMULA)), ("grijze zone", _rx(GREY)),
          ("set", _rx(SETS))]

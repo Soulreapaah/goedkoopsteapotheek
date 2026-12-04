@@ -28,7 +28,7 @@ def parse(cat, title, specs=None):
      "Neutrogena Hydro Boost Bodylotion Gel voor de normale tot droge huid 2 x 250 ml", 500, "ml"),
     ("gezicht", "La Roche-Posay Cicaplast Balsem B5 SPF50 - Ondersteunt herstel - Vermindert Geïrriteerd Gevoel - Alle huidtypes - 40ml",
      "La Roche-Posay Cicaplast Balsem B5 SPF50 40 ml", 40, "ml"),
-    ("gezicht", "CeraVe - Facial Moisturizing Lotion - Gezichtscrème - 52 ml", "CeraVe Facial Moisturizing Lotion 52 ml", 52, "ml"),
+    ("gezicht", "CeraVe - Facial Moisturizing Lotion - Gezichtscrème - 52 ml", "CeraVe Facial Moisturizing Lotion Gezichtscrème 52 ml", 52, "ml"),
     ("gezicht", "Remescar Wallen en Donkere Kringen - Oogcreme met anti aging effect voor vrouwen, verwijdert wallen en donkere kringen in slechts 2 minuten, 8 ml voor maar liefst 180 applicaties",
      "Remescar Wallen en Donkere Kringen 8 ml", 8, "ml"),
     ("gezicht", "NIVEA Q10 Anti-Rimpel Collageen Expert Rijke Dag- & Nachtbalsem voor Vrouwen - Collageen Peptide - Ceramide - 50ml",
@@ -44,7 +44,21 @@ def parse(cat, title, specs=None):
     ("mond", "Sensodyne Repair & Protect Tandpasta voor gevoelige tanden 75 ml 3 stuks", "Sensodyne Repair & Protect Tandpasta voor gevoelige tanden 3 x 75 ml", 225, "ml"),
     ("mond", "Elmex Anti-Cariës Tandpasta - 2 x 75 ml - beschermt tegen gaatjes", "Elmex Anti-Cariës Tandpasta 2 x 75 ml", 150, "ml"),
     ("baby", "Zwitsal Billendoekjes Sensitive 0% parfum - 12 x 57 stuks - Voordeelverpakking", "Zwitsal Billendoekjes Sensitive 0% parfum 12 x 57 stuks", 684, "st"),
-    ("baby", "Pampers Baby-Dry Maat 4 (9-14 kg) 174 luiers Maandbox", "Pampers Baby-Dry Maat 4 174 luiers", 174, "st"),
+    ("baby", "Pampers Baby-Dry Maat 4 (9-14 kg) 174 luiers Maandbox", "Pampers Baby-Dry Maat 4 Maandbox 174 luiers", 174, "st"),
+    # the first real round (4 dec 2026): a first part that only says what it is gets the parts that name it
+    ("mond", "Colgate - Tandpasta - Max White - Optic - 75ml", "Colgate Tandpasta Max White Optic 75 ml", 75, "ml"),
+    ("lichaam", "Kneipp Relaxing - Badolie - Lavendel - Ontspannende geur - 100 ml", "Kneipp Relaxing Badolie Lavendel 100 ml", 100, "ml"),
+    ("lichaam", "Vaseline - Handcreme - Intensive Care - Healthy Hands & Stronger Nails - 6 x 75 ml", "Vaseline Handcreme Intensive Care 6 x 75 ml", 450, "ml"),
+    ("ehbo", "Hansaplast Sensitive Pleisters - Wondpleisters - Wondverzorging - Gevoelige huid - 2m x 6cm", "Hansaplast Sensitive Pleisters 2m x 6cm", None, ""),
+    ("ehbo", "OMRON X2 Essential-Klinisch gevalideerde bloeddrukmeter bovenarm - Indicator voor hoge bloeddruk", "Omron X2 Essential bloeddrukmeter bovenarm", None, ""),
+    ("lichaam", "Scholl - Scholl Voetvijl - Navulling Velvet Smooth - Droge Huid - 2 Stuks", "Scholl Voetvijl navulling velvet smooth 2 stuks", 2, "st"),
+    ("gezicht", "La Roche-Posay Toleriane Dermallergo Nachtcrème 40ml voor (zeer) gevoelige huid", "La Roche-Posay Toleriane Dermallergo Nachtcrème gevoelige huid 40 ml", 40, "ml"),
+    # more ways to write a content
+    ("supplementen", "Vitakruid Biotine - 2500 mcg - 90 vegacapsules", "Vitakruid Biotine 2500 mcg 90 capsules", 90, "st"),
+    ("supplementen", "Golden Naturals Microbiotica 30 miljard (60 veganistische maagsapresistente capsules)", "Golden Naturals Microbiotica 30 miljard 60 capsules", 60, "st"),
+    ("supplementen", "Nutrisan Cholesteril New Generation Capsules 120VCP", "Nutrisan Cholesteril New Generation Capsules 120 capsules", 120, "st"),
+    ("lichaam", "Uriage Pruriced creme 100 Milliliter", "Uriage Pruriced creme 100 ml", 100, "ml"),
+    ("baby", "Zwitsal - Baby Bodylotion - 400ml x 6", "Zwitsal Baby Bodylotion 6 x 400 ml", 2400, "ml"),
     ("lichaam", "Nivea Soft Crème 300 ml Duopack", "Nivea Soft Crème 2 x 300 ml", 600, "ml"),
     ("ehbo", "Braun ThermoScan 7+ IRT6525 Oorthermometer met Age Precision", "Braun ThermoScan 7+ IRT6525 Oorthermometer met Age Precision", None, ""),
 ])
@@ -60,6 +74,31 @@ def test_no_claim_survives_in_a_name():
                        ("gezicht", "La Roche-Posay Effaclar Gel - Vermindert puistjes - 200 ml")]:
         name = parse(cat, title)["name"].lower()
         assert not any(w in name for w in ("helpt", "ondersteunt", "weerstand", "tegen", "vermindert", "vermoeidheid")), name
+
+
+def test_claims_found_in_the_first_round_are_cut():
+    assert parse("supplementen", "Arkopharma - Olijfboom Bio om een Normale Bloeddruk te Behouden - 45 Capsules 15 Dagen")["name"] == "Arkopharma Olijfboom Bio 45 capsules"
+    assert parse("supplementen", "Floradix Salus IJzer-tabletten Bij vermoeidheid Voedingssupplement met ijzer 147 tabletten")["name"] == "Floradix Salus IJzer-tabletten 147 tabletten"
+    assert parse("lichaam", "Body Lotion A-Derma Exomega Control Verlichting van jeuk en irritatie (400 ml)")["name"] == "A-Derma Body Lotion Exomega Control 400 ml"
+
+
+def test_a_pack_a_seller_made_up_and_two_products_in_one_offer_are_left_out():
+    for title, why in [("6 x NIVEA - Handcrème - Verzorgend - 100 ml - Bulkverpakking", "seller's pack"),
+                       ("2x Bional Zee Magnesium Calcium (40 capsules)", "seller's pack"),
+                       ("Scholl Velvet Smooth + 75 ml Scholl Reparatiecrème voor zeer droge voeten", "bundle")]:
+        b, s, e = c.find_brand(title, INDEX)
+        assert c.item({"ean": "5400000000001", "title": title}, "lichaam", 0, b, (s, e)) == (None, why)
+    assert parse("mond", "Elmex Tandpasta - Sensitive Professional - 6 x 75 ml")["qty"] == 450  # a maker's multipack stays
+    assert parse("lichaam", "Beschermende crème A-Derma Dermalibour + Barrier (100 ml)")["name"] == "A-Derma Beschermende crème Dermalibour + Barrier 100 ml"
+
+
+def test_the_words_of_the_title_decide_the_category():
+    assert parse("lichaam", "COMPEED Blarenpleisters Small (6st- 6,0 cm x 2,0 cm). Voor kleinere blaren")["cat"] == "ehbo"
+    assert parse("lichaam", "La Roche-Posay Toleriane Dermallergo Nachtcrème 40ml")["cat"] == "gezicht"
+    assert parse("lichaam", "Cetaphil - Baby - Healthy Skin Lotion 399 ml")["cat"] == "baby"
+    assert parse("gezicht", "Dr. Hauschka Douchecreme Citroen & Lemongrass")["cat"] == "lichaam"
+    assert parse("lichaam", "Nivea - Handcrème - Q10 - Anti-age - 125ml")["cat"] == "lichaam"
+    assert parse("gezicht", "Vichy Mineral 89 Booster 50 ml")["cat"] == "gezicht"
 
 
 def test_a_dose_is_not_a_content_and_the_specification_is_the_fallback():

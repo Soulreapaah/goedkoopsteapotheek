@@ -218,6 +218,8 @@ def parse(text, shop_id, country, catalog, merchant=None):
             title = " ".join(_pick(row, "name").split())
             cat_hit = rules.feed_category_blocked(" > ".join(v for v in ((row.get(c) or "").strip() for c in COLUMNS["category"]) if v))
             hit = ("geneesmiddel of zuigelingenvoeding", cat_hit) if cat_hit else rules.blocked(title)
+            if hit and hit[0] == "set":  # a pack is no legal matter: bol's title decided that this product is one product
+                hit = None
             if hit:  # the shop itself says what it is: never an offer, and the product leaves the site
                 with _lock:
                     FLAGGED.setdefault(n, {"why": hit[0], "hit": hit[1], "by": "feed-category" if cat_hit else "feed-title",

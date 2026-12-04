@@ -42,6 +42,25 @@ Werknotities voor wie verder bouwt (ook Claude na een onderbreking). Beslissinge
 - Luiers, haarverzorging, zelfzorghulpmiddelen (neussprays op zeewater, luizenmiddelen) na een aparte controle.
 - Frans voor België.
 
+## Eerste echte ronde (4 dec 2026) en wat ze leerde
+- bol gaf 10.515 producten van 140 van de 154 merken; 191 tegengehouden (Bepanthen, A.Vogel, Valdispert, Dettol,
+  melatonine, CBD, cadeausets). Geen geneesmiddel of zuigelingenmelk in de catalogus gevonden.
+- Bijgestuurd (regels v2, `PARSER = 2`, alles opnieuw gelezen zonder bol-oproepen, adressen opnieuw gemaakt):
+  - Niet meer in de catalogus: pakken die een verkoper op bol zelf samenstelt (titel begint met "6 x ..."), bundels van
+    twee producten, sets en pakketten. Geen apotheek verkoopt dat pak, dus er valt niets te vergelijken. Blijft: 8.884.
+  - Grijze zone erbij: rode gist rijst (monacoline), 5-HTP, middelen tegen voetschimmel, kalknagel, wratten en eelt-
+    en likdoornpleisters, supplementen die naar een klacht heten.
+  - Namen: als het eerste deel van de titel alleen zegt wat het is ("Colgate - Tandpasta - Max White - Optic"), komen
+    de delen erna in de naam. Claims als "om een normale bloeddruk te behouden" en "bij vermoeidheid" vallen weg.
+  - Inhoud: milliliter, vegacaps, VCP, "60 vegetarische capsules", "400 ml x 6". Maten van pleisters blijven in de naam.
+  - Australian Gold van de merkenlijst: bijna alleen zonnebankcrèmes, geen apotheekmerk, en het stond bovenaan Zonnebrand.
+  - Categorie volgt de woorden van de titel (pleister = EHBO, baby, gezicht of lichaam): bol zet een product op
+    meer dan één plank.
+- Een ronde haalt nu 25 minuten prijzen op (was 10): 8.884 producten x 2 landen vragen ongeveer 100 minuten per dag.
+- Zolang alleen bol prijzen levert, staat geen productpagina of lijst in Google (regel van 2 winkels). De sitemap telt
+  dan 4 pagina's. Dat verandert vanzelf met de eerste goedgekeurde winkelfeed.
+- Nog na te kijken: 14 merken zonder product (o.a. Solgar, Physiogel, HiPP, Huggies, Ladival): staan ze anders op bol?
+
 ## Stand
 - [x] Repo, code, tests, proefbouw met demodata nagekeken (desktop en mobiel) - 4 dec 2026
 - [x] Beide Pages-projecten, DNS en de gedeelde KV staan er; beide domeinen zijn actief (4 dec 2026)
@@ -51,8 +70,7 @@ Werknotities voor wie verder bouwt (ook Claude na een onderbreking). Beslissinge
 - [x] Search Console (4 dec 2026): domeinproperty voor .be en .nl, bevestigd met een TXT-record in Cloudflare
       (laten staan), sitemap van beide ingediend.
 - [x] bol: site-ID's 1567436 (.be) en 1567443 (.nl) staan in `config/shops.json` (status bij bol: Nieuw).
-- [ ] Marvin: BOL_CLIENT_ID en BOL_CLIENT_SECRET opnieuw plakken (op 4 dec stond twee keer dezelfde waarde;
-      bol antwoordt `invalid_client`). CLOUDFLARE_API_TOKEN werkt.
+- [x] Marvin plakte BOL_CLIENT_ID en BOL_CLIENT_SECRET opnieuw (4 dec 2026): bol aanvaardt ze.
 - [ ] Bing Webmaster: beide sites toevoegen (meta `msvalidate.01` en BingSiteAuth.xml staan klaar), sitemaps indienen
-- [ ] Eerste echte ronde: catalogus en namen nakijken in het rapport, regels bijsturen
+- [x] Eerste echte ronde gedraaid, catalogus en namen nagekeken, regels bijgestuurd (4 dec 2026, zie hierboven)
 - [ ] Partnerprogramma's aanvragen zodra er producten op de site staan (zie Bronnen); de Daisycon-meta staat er al

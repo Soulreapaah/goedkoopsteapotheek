@@ -31,23 +31,27 @@ BLOCKED = DATA / "blocked.json"  # EAN -> {"why", "hit", "by", "title", "since"}
 
 # Version of the title rules below. A higher number re-reads every stored product once (names, sizes and categories can
 # change then); a product keeps its slug, so its address stays the same.
-PARSER = 1
+PARSER = 2  # 4 dec 2026, after the first real round: fuller names, more units, claims, categories by their words, no bundles
 BRAND_RANK = 1000  # a product found by brand search only ranks after every product of a popular list
 
 # ---------- content: how much is in the pack ----------
-_VOL = {"ml": 1, "cl": 10, "l": 1000, "liter": 1000}
+_VOL = {"ml": 1, "milliliter": 1, "cl": 10, "l": 1000, "lt": 1000, "liter": 1000}
 _WGT = {"g": 1, "gr": 1, "gram": 1, "kg": 1000}
 _CNT = ("stuks", "stuk", "st", "tabletten", "tablet", "tabl", "tabs", "tab", "capsules", "capsule", "caps", "softgels", "gummies",
         "kauwtabletten", "smelttabletten", "smelttabletjes", "zuigtabletten", "bruistabletten", "dragees", "pillen", "sachets",
         "zakjes", "sticks", "ampullen", "doekjes", "pleisters", "strips", "ragers", "luiers", "vcaps", "vegicaps", "licaps",
-        "parels", "kauwgoms", "tandenstokers", "kompressen", "applicaties")
+        "parels", "kauwgoms", "tandenstokers", "kompressen", "applicaties", "vegacaps", "vegacapsules", "vegicapsules", "vcp",
+        "softgel", "pcs", "kauwtabs", "zuigtabs")
+# '60 vegetarische capsules', '180 veganistische maagsapresistente capsules': words between the number and the unit
+_ADJ = r"(?:(?:vegetarische|veganistische|vegan|plantaardige|maagsapresistente)\s+){0,2}"
 _UNIT = "|".join(sorted(list(_VOL) + list(_WGT) + list(_CNT), key=len, reverse=True))
 _NUM = r"(\d{1,4}(?:[.,]\d{1,2})?)"
-MULTI = re.compile(rf"(?<![\w.,])(\d{{1,2}})\s*[x×]\s*{_NUM}\s*({_UNIT})(?![\w-])", re.I)
-SINGLE = re.compile(rf"(?<![\w.,/+-]){_NUM}\s*({_UNIT})(?![\w-])", re.I)
-REVERSED = re.compile(rf"(?<![\w.,])(gummies|tabletten|capsules|smelttabletten|kauwtabletten|softgels|zuigtabletten|bruistabletten|dragees)\s+(\d{{2,4}})(?![\w.,%]|\s*(?:mg|mcg|µg|ie|iu|ml|g|jaar|maand))", re.I)
+MULTI = re.compile(rf"(?<![\w.,])(\d{{1,2}})\s*[x×]\s*{_NUM}\s*{_ADJ}({_UNIT})(?!\w|-\w)", re.I)
+SINGLE = re.compile(rf"(?<![\w.,/+-]){_NUM}\s*{_ADJ}({_UNIT})(?!\w|-\w)", re.I)
+MULTI_AFTER = re.compile(rf"(?<![\w.,/+-]){_NUM}\s*({_UNIT})\s*[x×]\s*(\d{{1,2}})(?![\w.,]|\s*(?:{_UNIT})\b)", re.I)
+REVERSED = re.compile(rf"(?<![\w.,])(gummies|tabletten|capsules|smelttabletten|kauwtabletten|softgels|zuigtabletten|bruistabletten|dragees|tabl|caps)\.?\s+(\d{{2,4}})(?![\w.,%]|\s*(?:mg|mcg|µg|ie|iu|ml|g|jaar|maand))", re.I)
 PACK = re.compile(r"(?<![\w.,])(\d{1,2})\s*(?:stuks?|x|-?pack|verpakkingen|flacons?|tubes?|flessen)(?![\w-])|(?<![\w.,])(?:duo|trio)(?:\s*-?\s*pack|verpakking)?(?![\w-])", re.I)
-SIZE_WORDS = re.compile(rf"(?<![\w.,])(?:\d{{1,2}}\s*[x×]\s*)?\d{{1,4}}(?:[.,]\d{{1,2}})?\s*(?:{_UNIT})(?![\w-])", re.I)
+SIZE_WORDS = re.compile(rf"(?<![\w.,])(?:\d{{1,2}}\s*[x×]\s*)?\d{{1,4}}(?:[.,]\d{{1,2}})?\s*{_ADJ}(?:{_UNIT})(?!\w|-\w)", re.I)
 
 
 def _clean(text):
@@ -68,8 +72,10 @@ def _kind(unit):
 
 def _text(count, value, unit):
     u = unit.lower()
-    u = {"st": "stuks", "stuk": "stuks", "gr": "g", "gram": "g", "liter": "l", "tabl": "tabletten", "tab": "tabletten", "tabs": "tabletten",
-         "tablet": "tabletten", "capsule": "capsules", "caps": "capsules"}.get(u, u)
+    u = {"st": "stuks", "stuk": "stuks", "pcs": "stuks", "gr": "g", "gram": "g", "liter": "l", "lt": "l", "milliliter": "ml",
+         "tabl": "tabletten", "tab": "tabletten", "tabs": "tabletten", "tablet": "tabletten", "capsule": "capsules", "caps": "capsules",
+         "vegacaps": "capsules", "vegacapsules": "capsules", "vegicapsules": "capsules", "vegicaps": "capsules", "vcaps": "capsules",
+         "vcp": "capsules", "softgel": "softgels", "kauwtabs": "kauwtabletten", "zuigtabs": "zuigtabletten"}.get(u, u)
     v = f"{value:g}".replace(".", ",")
     return f"{count} x {v} {u}" if count > 1 else f"{v} {u}"
 
@@ -83,7 +89,9 @@ def amount_of(cat, *texts):
         t = _clean(raw)
         if not t:
             continue
-        m = MULTI.search(t)
+        m, after = MULTI.search(t), MULTI_AFTER.search(t)
+        if not m and after and 1 < int(after.group(3)) <= 12:
+            m = re.match(r"(.+)\|(.+)\|(.+)", f"{after.group(3)}|{after.group(1)}|{after.group(2)}")
         if m:
             count, value, unit = int(m.group(1)), _num(m.group(2)), m.group(3)
             k = _kind(unit)
@@ -157,13 +165,27 @@ SEP = re.compile(r"\s+[-–—|]+\s*|[–—|]+\s+|:\s+|\s*[•·]\s*|\s*[\[\]()
 VARIANT = re.compile(r"\bvoor\b[^,]{0,32}\bhuid\b|\bspf\s?\d+|\bfactor\s?\d+|smaak\b|vanaf\s+\d+\s+(?:jaar|maand)|\b\d+\s?\+\s?(?:jaar|maand)|"
                      r"\bkinderen\b|\bkids\b|\bjunior\b|\bbaby\b|\bvolwassenen\b|\bparfumvrij\b|\bongeparfumeerd\b|\bgetint\b|"
                      r"\b(?:light|medium|dark|fair)\b|\bmaat\s+\w+|\bnavulling\b|\brefill\b|"
-                     r"^(?:zwart|wit|blauw|roze|rood|groen|grijs|paars|black|white|pink|blue)$", re.I)
+                     r"^(?:zwart|wit|blauw|roze|rood|groen|grijs|paars|black|white|pink|blue)$|"
+                     r"\d+(?:[.,]\d+)?\s?(?:mm|cm|m)?\s?x\s?\d+(?:[.,]\d+)?\s?(?:mm|cm|m)\b", re.I)
 DULL = re.compile(r"^(?:voor\s+)?alle\s+huidtype|^geschikt\s+voor\s+alle", re.I)
 # from these words on a title tells what the product is said to do: never shown
 CLAIM = re.compile(r"\s+(?:tegen|helpt|vermindert|verwijdert|behandelt|bestrijdt|ondersteunt|verzacht|verlicht|voorkomt|herstelt|geneest|"
                    r"beschermt|draagt\s+bij|goed\s+voor|bij\s+o\.?a\.?|werkt|kalmeert|versterkt|stimuleert|bevordert|verbetert|"
                    r"zorgt\s+voor|geeft|hydrateert|voedt|reinigt|verstevigt|verzorgt|verfrist|absorbeert|egaliseert|matteert|vult|"
-                   r"maakt|laat|houdt|biedt|bevat|verrijkt|ontwikkeld|klinisch|dermatologisch|getest)\b.*$", re.I)
+                   r"maakt|laat|houdt|biedt|bevat|verrijkt|ontwikkeld|klinisch|dermatologisch|getest|"
+                   r"om\s+(?:een|de|het|je|uw|te)|ter\s+(?:ondersteuning|bevordering|bescherming|verlichting|verzorging)|"
+                   r"verlichting\s+van|met\s+hoge\s+concentratie|snellere?\s+\w+|genezing|"
+                   r"bij\s+(?!(?:kinderen|kids|kind|baby|baby's|volwassenen)\b)\w+)\b.*$", re.I)
+# a later part of a title that is sales talk or a shelf, never a part of the name
+NOISE = re.compile(r"verpakking|multipack|voordeel|bulk|handbagage|reisformaat|\bnieuw\b|gratis|supplement|\w+verzorging\b|"
+                   r"^verzorging$|^vitamines?$|^mineralen$|strips\b|douchemop|\bvegan\b|vegetarisch|glutenvrij|^biologisch$|"
+                   r"^(?:zeer|heel|erg|very|o\.?a\.?)$|^(?:kruiden|aminozu\w+|vitaminen|multivitaminen?|probiotica|enzymen\w*|"
+                   r"\w+preparaat|mondwater|mondspoeling)$|hoge\s+dosering|hoog\s+gedoseerd|limited\s+edition|unisex|hypoallergeen|\bper\s+stuk\b|\b1\s*paar\b|\b\d+\s*(?:stuks?|x)\b|^\W*\d[\d\s.,]*\W*$|"
+                   r"\w+(?:erend|gend|dend|tend|mend|lend|send|nend)e?\b|\b\d+\s*(?:dagen|weken|maanden)\b|^100\s?%|"
+                   r"^(?:intense?|intensieve?|extra|langdurige?|optimale|maximale|dagelijkse|snelle|directe|krachtige)\s+"
+                   r"(?:hydratatie|verzorging|voeding|bescherming|werking|reiniging|frisheid|opname|formule)", re.I)
+DANGLING = re.compile(r"(?:\s+(?:voor|met|van|by|door|en|de|het|een|tot|bij|in|op|zonder|aan|of|&|\+))+\s*$", re.I)
+RESELLER = re.compile(r"^\s*\d{1,2}\s*[x×]\s+\S", re.I)  # '6 x NIVEA - Handcrème ...': a pack a bol seller made up
 # in a supplement's name "voor ..." is a claim ('voor spieren'), unless it says for whom ('voor kinderen')
 FOR_CLAIM = re.compile(r"\s+voor\s+(?!(?:de\s+|het\s+|een\s+)?(?:kinderen|kids|kind|volwassenen|vrouwen|mannen|baby|baby's|zwangere|"
                        r"zwangerschap|senioren|ouderen|tieners|iedereen|het\s+hele\s+gezin|hem|haar\b|\d)).*$", re.I)
@@ -186,10 +208,12 @@ def _caps(word):
 
 def _strip(seg):
     seg = re.sub(r"\s+", " ", seg).strip(" -–—|,;:/.").lstrip("+ ")
-    return seg if re.search(r"\d\+$", seg) else seg.rstrip("+ ")
+    seg = seg if re.search(r"\d\+$", seg) else seg.rstrip("+ ")
+    return DANGLING.sub("", seg).strip(" -–—|,;:/.")  # 'Nachtcrème 40ml voor (gevoelige huid)': no loose 'voor' at the end
 
 
 def _piece(seg, cat):
+    seg = MULTI_AFTER.sub(" ", seg)
     seg = SIZE_WORDS.sub(" ", seg)
     seg = REVERSED.sub(lambda m: m.group(1), seg)
     seg = PACK.sub(" ", seg) if re.search(r"\b(?:duo|trio)", seg, re.I) else seg
@@ -214,13 +238,16 @@ def core_name(title, span, cat, limit=80):
     s, e = span
     before, after = BY.sub("", t[:s]).strip(" -–—|,;:"), t[e:]
     body = (before + " " + after) if len(before) > 3 else after
+    body = re.sub(r"\s*-?\s*klinisch\s+gevalideerde?\b", " ", body, flags=re.I)
+    body = re.sub(rf"^(?:\W*{re.escape(t[s:e])}\b)+", "", body, flags=re.I) if e > s else body  # 'Scholl - Scholl Voetvijl'
     parts = []
     for seg in SEP.split(body):
         for sub in seg.split(", "):
             sub = sub.strip(" -–—|,;:")
             if sub:
                 parts.append(sub)
-    kept = []
+    kept, later = [], 0
+    words = lambda: len(" ".join(kept).split())
     for seg in parts:
         if not kept:
             piece = _piece(seg, cat)
@@ -229,13 +256,24 @@ def core_name(title, span, cat, limit=80):
                     piece = _strip(piece[:limit].rsplit(" ", 1)[0])
                 kept.append(piece)
             continue
-        if len(seg) > 48 or not VARIANT.search(seg) or DULL.search(seg):
+        later += 1
+        if len(seg) <= 48 and VARIANT.search(seg) and not DULL.search(seg):
+            piece = _lower(re.sub(r"^geschikt\s+", "", _piece(seg, cat), flags=re.I))
+            if not piece or not VARIANT.search(piece):
+                continue
+        elif later <= 2 and words() < 4 and len(seg) <= 40 and not NOISE.search(seg) and not DULL.search(seg):
+            # 'Colgate - Tandpasta - Max White - Optic': the first part only says what it is, the next ones name it
+            piece = _piece(seg, cat)
+            if not piece or rules.fold(piece) != rules.fold(_strip(SIZE_WORDS.sub(" ", seg))) or len(piece.split()) > 4 \
+                    or not (re.search(r"[A-Za-zÀ-ÿ]{3}", piece) or re.fullmatch(r"\d[\d.,]*\s?(?:mg|mcg|µg|ie|iu)", piece, re.I)):
+                continue
+        else:
             continue
-        piece = _lower(re.sub(r"^geschikt\s+", "", _piece(seg, cat), flags=re.I))
-        if not piece or not VARIANT.search(piece) or any(rules.fold(piece) in rules.fold(k) for k in kept):
+        low = rules.fold(piece)
+        if any(low in rules.fold(k) for k in kept) or len(" ".join(kept + [piece])) > limit:
             continue
-        if len(" ".join(kept + [piece])) > limit:
-            continue
+        if " " not in low and any(len(w) > 4 and w in low for k in kept for w in rules.fold(k).split()):
+            continue  # 'Pleisters - Wondpleisters': the same word again
         kept.append(piece)
     return " ".join(kept)
 
@@ -244,11 +282,42 @@ def display_name(brand, core, size):
     return _clean(" ".join(x for x in (brand, core, size) if x))
 
 
+PLASTER = re.compile(r"pleister", re.I)
+BABY_WORDS = re.compile(r"\bbaby'?s?\b|\bb[eé]b[eé]\b|\bbillen|\bluier", re.I)
+FACE_WORDS = re.compile(r"gezicht|\bface\b|\bfacial\b|\bvisage\b|\boog(?:cr[eè]me|contour|gel|serum|balsem)|\b(?:dag|nacht)cr[eè]me|"
+                        r"\b(?:day|night|eye)\s?cream|\bserum\b|\blip(?:pen)?(?:balsem|verzorging|stift)|\blip\s?balm|micella|\btoner\b|"
+                        r"reinigingsmelk|make-?up", re.I)
+BODY_WORDS = re.compile(r"lichaam|\bbody|douche|shower|\bbad(?:olie|schuim|melk|zout|je)?\b|deodorant|\bdeo\b|\bhand|\bvoet|\bhiel|"
+                        r"\bintiem|\bzeep\b", re.I)
+
+
 def category_of(root_key, title):
-    """Our category for a product found under a bol category: sun care from any category is 'zon'."""
+    """Our category for a product found under a bol category. bol files a product under more than one shelf, so the words
+    of the title decide: sun care is 'zon', a plaster is first aid, a baby product is 'baby', and face and body care go
+    by what they are for."""
     if root_key in ("gezicht", "lichaam", "baby", "zon") and SUN.search(title):
         return "zon"
+    if root_key in ("gezicht", "lichaam", "baby") and PLASTER.search(title):
+        return "ehbo"
+    if root_key in ("gezicht", "lichaam") and BABY_WORDS.search(title):
+        return "baby"
+    face, body = FACE_WORDS.search(title), BODY_WORDS.search(title)
+    if root_key == "lichaam" and face and not body:
+        return "gezicht"
+    if root_key == "gezicht" and body and not face:
+        return "lichaam"
     return root_key
+
+
+def bundle(title, brand_text):
+    """Why a bol title is not one product a pharmacy sells too: a pack a seller made up ('6 x Nivea ...') or two products
+    in one offer ('Scholl Velvet Smooth + Scholl Voetcrème'). None for a single product."""
+    if RESELLER.match(title):
+        return "seller's pack"
+    b = rules.fold(brand_text)
+    if b and rules.fold(title).count(b) >= 2 and re.search(r"\s[+&]\s", title):
+        return "bundle"
+    return None
 
 
 def spec_values(product):
@@ -282,6 +351,9 @@ def item(product, root_key, rank, brand, span, specs=None, today=None):
     if not ean or not title:
         return None, "no EAN or title"
     specs = specs or {}
+    why = bundle(title, brand["name"])
+    if why:
+        return None, why
     qty, unit, size = amount_of(root_key, title, specs.get("content"))
     cat = category_of(root_key, title)
     core = core_name(title, span, cat)
@@ -292,7 +364,7 @@ def item(product, root_key, rank, brand, span, specs=None, today=None):
     img = (product.get("image") or {}).get("url") or specs.get("img") or ""
     return {"n": ean, "ean": ean, "name": name, "brand": brand["name"], "cat": cat, "qty": qty, "unit": unit, "size": size,
             "img": img if img.startswith("https://") else "", "slug": slugify(name) or ean, "rank": rank,
-            "bol_title": title[:200], "seen": today or datetime.now(timezone.utc).date().isoformat()}, None
+            "bol_title": title[:300], "seen": today or datetime.now(timezone.utc).date().isoformat()}, None
 
 
 # ---------- what is never listed ----------
@@ -344,6 +416,9 @@ def reparse(items, brands, specs_cache=None, blocked=None, reslug=False):
             dropped.append((n, why))
             continue
         it["root"] = root
+        if not it["qty"] and v.get("qty") and v.get("size"):  # the stored title was cut before its content: keep what was read
+            it.update(qty=v["qty"], unit=v["unit"], size=v["size"], name=display_name(it["name"], "", v["size"]))
+            it["slug"] = slugify(it["name"]) or n
         if v.get("slug") and not reslug:
             it["slug"] = v["slug"]
         out[n] = it
