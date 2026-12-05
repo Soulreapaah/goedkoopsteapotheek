@@ -150,3 +150,31 @@ def test_the_camera_may_only_be_used_by_the_site_itself(site):
     headers = (out / "be" / "_headers").read_text()
     assert "camera=(self)" in headers and "microphone=()" in headers
     assert (out / "be" / "static" / "vendor" / "zxing-0.21.3.min.js").exists()
+
+
+def test_ratings_bol_shares_over_other_products_are_not_shown(site):
+    data, out = site
+    cat, latest = load_json(data / "catalog.json"), load_json(data / "latest.json")
+    by_name = {s["name"]: n for n, s in cat["items"].items()}
+    thermo = by_name["Braun ThermoScan 7+ Oorthermometer"]
+    blood = by_name["Omron M3 Comfort Bloeddrukmeter"]
+    # another Braun with the same numbers: bol's family of products, not this thermometer
+    other = ean13(901)
+    cat["items"][other] = dict(cat["items"][thermo], n=other, ean=other, name="Braun Age Precision Oorthermometer", slug="braun-age-precision")
+    latest["offers"][other] = json.loads(json.dumps(latest["offers"][thermo]).replace(thermo, other))
+    # the same CeraVe in another size: the numbers are shared, and that is said
+    big = by_name["CeraVe Hydraterende Lotion voor droge tot zeer droge huid 473 ml"]
+    small = ean13(902)
+    cat["items"][small] = dict(cat["items"][big], n=small, ean=small, size="236 ml", qty=236,
+                               name="CeraVe Hydraterende Lotion voor droge tot zeer droge huid 236 ml", slug="cerave-lotion-236")
+    latest["offers"][small] = json.loads(json.dumps(latest["offers"][big]).replace(big, small))
+    save_json(data / "catalog.json", cat)
+    save_json(data / "latest.json", latest)
+    day = today()
+    save_json(data / "ratings.json", {"bol": {thermo: [4.3, 1668, day], other: [4.3, 1668, day], big: [4.6, 139, day], small: [4.6, 139, day],
+                                              blood: [4.1, 60, day]}})
+    run(out)
+    assert 'class="sp-rate"' not in product(data, out, thermo)
+    page = product(data, out, big)
+    assert 'class="sp-rate"' in page and "bij bol (alle uitvoeringen samen)" in page
+    assert 'class="sp-rate"' in product(data, out, blood)
