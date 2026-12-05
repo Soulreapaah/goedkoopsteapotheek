@@ -122,6 +122,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ALERTS_ADMIN_SECRET: ${{ secrets.ALERTS_ADMIN_SECRET }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}   # prijsalarmen: pas met deze sleutel verschijnen de formulieren
+          ALERT_FROM: ${{ vars.ALERT_FROM }}            # leeg: alarm@ het eerste domein
+          REPLY_TO: ${{ vars.REPLY_TO }}
         run: python -m goedkoopsteapotheek.cloud
 
       - name: Sites bouwen
@@ -158,6 +161,18 @@ jobs:
           ALERTS_ADMIN_SECRET: ${{ secrets.ALERTS_ADMIN_SECRET }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}   # the key to the counts is derived from it (cloud.py)
         run: python -m goedkoopsteapotheek.clicks
+
+      # Prijsalarmen per mail via Brevo, na de publicatie. Zonder BREVO_API_KEY gebeurt er niets (en zie je geen formulier).
+      - name: Prijsalarmen versturen
+        if: env.HAS_CF == 'true' && env.ROUND == 'true'
+        continue-on-error: true
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          ALERT_FROM: ${{ vars.ALERT_FROM }}
+          REPLY_TO: ${{ vars.REPLY_TO }}
+          ALERTS_ADMIN_SECRET: ${{ secrets.ALERTS_ADMIN_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python -m goedkoopsteapotheek.alerts --dist dist
 
       - name: Data bewaren
         if: always()

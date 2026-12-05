@@ -49,7 +49,7 @@ COMPANY_FIELDS = [("name", "Naam"), ("legal_form", "Rechtsvorm"), ("seat", "Zete
                   ("vat", "Btw-nummer"), ("rpr", "Rechtspersonenregister"), ("email", "E-mail")]
 MISSING = "[nog in te vullen]"
 # addresses that are pages of the site itself: no category, theme or brand may take them
-RESERVED = {"product", "merk", "merken", "deals", "zoeken", "mandje", "hoe-we-vergelijken", "privacy", "juridische-info", "static", "api", "404"}
+RESERVED = {"product", "merk", "merken", "deals", "zoeken", "mandje", "alarm-bevestigd", "alarm-gestopt", "hoe-we-vergelijken", "privacy", "juridische-info", "static", "api", "404"}
 TITLE_MAX = 65  # longer page titles are cut off in search results: the site's name is left out first
 
 
@@ -570,6 +570,8 @@ class Site:
             desc=f"De deals van vandaag in {loc['country_name']}: onder de gemiddelde prijs, laagste prijs ooit en de grootste prijsverschillen tussen winkels.")
         add("/zoeken/", "search.html", False, kind="search", brands=brand_list, traits=traits.FILTERS)
         add("/mandje/", "basket.html", False, kind="basket")
+        add("/alarm-bevestigd/", "alarm.html", False, kind="other", done=True)
+        add("/alarm-gestopt/", "alarm.html", False, kind="other", done=False)
         for path, tpl in (("/hoe-we-vergelijken/", "how.html"), ("/privacy/", "privacy.html"), ("/juridische-info/", "legal.html")):
             add(path, tpl, True, kind="other", company=company_info(self.cfg, loc))
         add("/404.html", "404.html", False, kind="other")

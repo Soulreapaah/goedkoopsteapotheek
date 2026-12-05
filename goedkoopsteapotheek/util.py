@@ -199,6 +199,12 @@ class Fetcher:
         return r
 
 
+def default_sender(cfg):
+    """alarm@ the first country's own domain: the sender of the price alerts unless ALERT_FROM says otherwise."""
+    domain = (cfg.get("locales") or [{}])[0].get("domain") or ""
+    return f"alarm@{domain}" if "." in domain else ""
+
+
 def derived_admin_secret(brevo_key):
     """ALERTS_ADMIN_SECRET when none is set: derived from a key the run already has (the Cloudflare token), so the GitHub
     run and the Pages Function share it without anyone pasting a second secret."""

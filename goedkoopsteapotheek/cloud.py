@@ -10,9 +10,10 @@ act) and never stops the deploy.
 - Its own domain, once that is a zone in the same account: Pages custom domains for apex and www, and their CNAMEs.
   As soon as the apex is active the site builds with that address and keeps it (util.CLOUD_STATE), so a hiccup in one
   run never flips the canonical URLs back to pages.dev.
-- One KV namespace for all country sites (the anonymous click counts), bound to every project as KV, plus SITE_URL and
-  ALERTS_ADMIN_SECRET (derived from the Cloudflare token unless set): the key that lets goedkoopsteapotheek.clicks read
-  the counts.
+- One KV namespace for all country sites (the anonymous click counts and the price alerts), bound to every project as
+  KV, plus SITE_URL and ALERTS_ADMIN_SECRET (derived from the Cloudflare token unless set): the key that lets
+  goedkoopsteapotheek.clicks and goedkoopsteapotheek.alerts read them. With BREVO_API_KEY also the mail settings of the
+  price alerts (BREVO_API_KEY, ALERT_FROM, ALERT_FROM_NAME, REPLY_TO).
 
 Token rights: Account / Cloudflare Pages / Edit, Account / Workers KV Storage / Edit, Zone / Zone / Read, Zone / DNS / Edit
 (all zones, or the zones of the domains).
@@ -27,6 +28,7 @@ from . import util
 from .util import derived_admin_secret, env, load_json, log, save_json, setup_logging, site_config
 
 CF = "https://api.cloudflare.com/client/v4"
+BREVO = "https://api.brevo.com/v3"
 TIMEOUT = 30
 RIGHTS = (("/dns_records", "Zone / DNS / Edit"), ("/storage/kv", "Account / Workers KV Storage / Edit"),
           ("/pages/", "Account / Cloudflare Pages / Edit"), ("/zones", "Zone / Zone / Read"))
@@ -66,6 +68,20 @@ def cf(method, path, token, params=None, body=None):
             errs += f" (ontbreekt het tokenrecht {right}?)"
         raise ApiError(f"{method} {path}: {errs}", r.status_code)
     return data
+
+
+def brevo(method, path, key, body=None):
+    r = requests.request(method, BREVO + path, json=body, timeout=TIMEOUT,
+                         headers={"api-key": key, "accept": "application/json", "content-type": "application/json"})
+    try:
+        data = r.json() if r.content else {}
+    except ValueError:
+        data = {}
+    return r.status_code, data if isinstance(data, dict) else {}
+
+
+def why(status, data):
+    return f"HTTP {status}" + (f", {data['message']}" if data.get("message") else "")
 
 
 def problem(notes, what, e):
@@ -173,6 +189,77 @@ def point_to_site(token, zone, name, target, notes):
                        "Verwijder dat in Cloudflare bij DNS; de volgende run zet de site erop.")
 
 
+def fqdn(host, domain):
+    h = (host or "").strip().rstrip(".")
+    if h in ("", "@"):
+        return domain
+    return h if h == domain or h.endswith("." + domain) else f"{h}.{domain}"
+
+
+def brevo_records(dns_records, domain):
+    """[(type, name, value)] from Brevo's dns_records (brevo_code, dkim_record or dkim1/dkim2, dmarc_record)."""
+    out = []
+    for rec in (dns_records or {}).values():
+        if isinstance(rec, dict) and rec.get("type") and rec.get("value"):
+            out.append((rec["type"].upper(), fqdn(rec.get("host_name"), domain), rec["value"].strip()))
+    return out
+
+
+def setup_brevo(token, zone, key, domain, sender, site_name, contact, notes, state):
+    """Brevo domain, its DNS, authentication and a one-time test mail. True: mail works. False: Brevo says not (yet), so
+    the forms must be hidden. None: unknown in this run (a hiccup), so nothing changes."""
+    status, d = brevo("GET", f"/senders/domains/{domain}", key)
+    if status in (400, 404):  # "Domain does not exist": add it
+        status, made = brevo("POST", "/senders/domains", key, {"name": domain})
+        if status not in (200, 201):
+            notes.warn(f"Brevo: domein toevoegen lukte niet ({why(status, made)})")
+            return False
+        status, d = brevo("GET", f"/senders/domains/{domain}", key)
+    if status in (401, 403):
+        notes.warn(f"Brevo weigert de sleutel ({why(status, d)}): controleer BREVO_API_KEY en zet de IP-blokkering uit")
+        return False
+    if status != 200:
+        notes.append(f"Brevo: domein ophalen lukte niet ({why(status, d)})")
+        return None
+    changed = []
+    for rtype, name, value in brevo_records(d.get("dns_records"), domain):
+        if rtype == "TXT" and value.lower().startswith("v=dmarc1"):
+            existing = cf("GET", f"/zones/{zone}/dns_records", token, params={"type": "TXT", "name": name}).get("result") or []
+            if any(unquote(r.get("content")).lower().startswith("v=dmarc1") for r in existing):
+                continue  # keep a DMARC policy that is already there
+        prefix = "brevo-code:" if value.startswith("brevo-code:") else None
+        if upsert_dns(token, zone, rtype, name, value, proxied=False, prefix=prefix) != "ok":
+            changed.append(name)
+    if changed:
+        notes.append(f"Brevo-records in DNS gezet: {', '.join(sorted(set(changed)))}")
+    if not d.get("authenticated"):
+        status, _ = brevo("PUT", f"/senders/domains/{domain}/authenticate", key)
+        if status != 200:
+            notes.append("Brevo: domein nog niet geauthenticeerd (DNS heeft tijd nodig; volgende run probeert opnieuw)")
+            return False
+    status, acc = brevo("GET", "/account", key)
+    relay = acc.get("relay") if status == 200 else None
+    if isinstance(relay, dict) and relay.get("enabled") is False:
+        notes.warn("Brevo: transactionele mail nog niet actief: vraag activatie aan bij Brevo-support")
+        return False
+    if state.get("mail_ok") == sender or not contact:
+        return True
+    status, res = brevo("POST", "/smtp/email", key, {
+        "sender": {"name": site_name, "email": sender}, "to": [{"email": contact}],
+        "subject": f"{site_name}: prijsalarmen staan aan",
+        "textContent": f"Deze testmail kwam van {sender} via Brevo. De prijsalarmen op de site staan nu aan. "
+                       "Je krijgt deze mail maar één keer."})
+    if status in (200, 201, 202):
+        state["mail_ok"] = sender
+        notes.append(f"Testmail naar {contact} verstuurd: prijsalarmen staan aan")
+        return True
+    if status in (400, 401, 403):
+        notes.warn(f"Brevo: testmail mislukt ({why(status, res)})")
+        return False
+    notes.append(f"Brevo: testmail lukte nu niet ({why(status, res)}); volgende run opnieuw")
+    return None
+
+
 def export(name, value):
     path = os.environ.get("GITHUB_ENV")
     if path and value:
@@ -266,9 +353,30 @@ def run():
         # token, so nobody has to paste a second secret (both steps of the run know the token)
         admin = env("ALERTS_ADMIN_SECRET") or derived_admin_secret(token)
         mask(admin)
+        # price alerts (functions/api/alerts): with a Brevo key, Brevo is set up for alarm@ the first country's domain
+        # (sender domain, its DNS records, authentication, one test mail); ALERT_FROM only follows once that works, so the
+        # forms never show too early, and goes again when Brevo says no for sure
+        brevo_key = env("BREVO_API_KEY") or ""
+        first = cfg["locales"][0]
+        contact = env("REPLY_TO") or first.get("contact_email") or ""
+        sender = env("ALERT_FROM") or util.default_sender(cfg)
+        ok = None
+        if brevo_key and sender:
+            try:
+                zone = find_zone(token, sender.split("@")[1])
+                if zone:
+                    ok = setup_brevo(token, zone, brevo_key, sender.split("@")[1], sender, cfg.get("name") or "", contact, notes, state)
+                else:
+                    notes.append(f"Brevo: {sender.split('@')[1]} staat niet in Cloudflare: prijsalarmen blijven uit")
+            except (ApiError, requests.RequestException) as e:
+                problem(notes, "Brevo instellen lukte niet", e)
+        if ok is False:
+            state.pop("mail_ok", None)  # once Brevo is fine again, the next run tests anew
+        mail = {"ALERT_FROM": sender if ok else "", "ALERT_FROM_NAME": cfg.get("name", ""), "REPLY_TO": contact}
         for loc in cfg["locales"]:
             if loc["code"] in projects:
-                names = set_pages_env(token, acct, loc["pages_project"], kv, {"SITE_URL": bases.get(loc["code"], "")}, {"ALERTS_ADMIN_SECRET": admin})
+                names = set_pages_env(token, acct, loc["pages_project"], kv, {"SITE_URL": bases.get(loc["code"], ""), **mail},
+                                      {"ALERTS_ADMIN_SECRET": admin, "BREVO_API_KEY": brevo_key}, remove=["ALERT_FROM"] if ok is False else [])
                 notes.append(f"Pages-instellingen {loc['pages_project']}: KV, " + ", ".join(names))
     except (ApiError, requests.RequestException) as e:
         problem(notes, "Pages-instellingen lukten niet", e)
