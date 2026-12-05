@@ -100,7 +100,7 @@
 .size-p.na{font-weight:500;color:var(--ink-2)}
 .size small{font-size:11px;line-height:15px;color:var(--ink-2)}
 .size em{font:700 11px/15px var(--font-body);font-style:normal;color:var(--good)}
-.o-free{color:var(--good);font-weight:600}
+.o-free{color:var(--good);font-weight:600;white-space:nowrap}
 .sp-basket{margin-top:8px}
 /* the basket in the header, only when something is in it */
 .basket-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:var(--r);background:var(--band-btn);color:#fff;font:700 13px/18px var(--font-body);white-space:nowrap}
