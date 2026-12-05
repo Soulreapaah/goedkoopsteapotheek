@@ -1,4 +1,18 @@
 {
  "_note": "Anonieme doorkliks per dag (goedkoopsteapotheek/clicks.py): winkel|land, soort pagina, soort link, EAN.",
- "days": {}
+ "days": {
+  "2026-12-05": {
+   "kinds": {
+    "shop": 1
+   },
+   "pages": {
+    "other": 1
+   },
+   "sets": {},
+   "shops": {
+    "bol|BE": 1
+   },
+   "total": 1
+  }
+ }
 }
