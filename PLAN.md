@@ -124,3 +124,28 @@ Werknotities voor wie verder bouwt (ook Claude na een onderbreking). Beslissinge
 - [ ] Na elke goedkeuring: het feedgeheim (Marvin plakt het in GitHub), verzendkosten van de winkel nakijken en in
       `config/shops.json` zetten. Farmaline meldt in zijn programma: gratis levering vanaf 39 euro (nog nakijken
       op farmaline.be).
+
+## Functies van 5 dec 2026 ("Bouw alles binnen opus")
+- [x] Beoordelingen per product: `goedkoopsteapotheek/ratings.py` (bol /products/{ean}/ratings, elk product om de
+      14 dagen, 4 minuten per ronde; eerste ronde: 701 gevraagd, 478 met beoordelingen) en de eigen kolommen van een
+      winkelfeed (`sources/feed.py rating`). Getoond vanaf 5 beoordelingen, gewogen gemiddelde, met de bronnen en de
+      melding dat we ze niet controleren (Omnibus). Geen reviewteksten (gezondheidsclaims), geen aggregateRating in
+      schema.org (Google-richtlijn: geen beoordelingen van andere sites). bol telt beoordelingen soms samen voor een
+      hele reeks (Oral-B iO 6, iO 10 en Pro Kids: dezelfde 1.668): zo'n cijfer tonen we niet als het andere producten
+      zijn (merk + eerste twee woorden verschillen), wel met "alle uitvoeringen samen" als het andere formaten zijn.
+- [x] Andere formaten op de productpagina (zelfde merk en naam, andere inhoud) met prijs per eenheid; adressen blijven.
+- [x] "Gratis vanaf" bij de winkels die het op hun eigen site zeggen (bol, De Online Drogist).
+- [x] Mandje (`/mandje/`, `mandje.json`, localStorage): per winkel het totaal van wat ze heeft, met verzending op de
+      hele bestelling; partnerlinks gemeld; noindex en niet in robots.
+- [x] Streepjescode scannen: BarcodeDetector, anders ZXing 0.21.3 (Apache 2.0, `static/vendor`, pas geladen bij het
+      scannen); Permissions-Policy camera=(self). End-to-end getest met een nepcamera (CeraVe-streepjescode).
+- [x] Filters op de zoekpagina: huidtype, ingrediënt, SPF, parfumvrij, met beoordelingen (`traits.py`: alleen wat in
+      de naam staat; nooit een aandoening).
+- [x] Prijsalarm per product (`functions/api/alerts`, `goedkoopsteapotheek/alerts.py` na de publicatie van een
+      ronde). Aan zodra het geheim BREVO_API_KEY bestaat: dan zet de Cloudflare-stap Brevo klaar voor
+      alarm@goedkoopsteapotheek.be (domein, DNS, authenticatie, testmail) en verschijnt het formulier.
+- [ ] Marvin: BREVO_API_KEY plakken (dezelfde sleutel als Clikkaboo kan). Brevo gratis: 300 mails per dag voor de
+      drie sites samen.
+- [ ] Look en logo: Marvin kiest een richting op de keuzepagina; daarna bouwen.
+- Let op: de geplande rondes van GitHub lopen soms uren te laat (de ronde van 19.47 UTC op 4 dec startte om 22.45,
+  die van 5.47 UTC op 5 dec was er om 7.30 nog niet). Een push met [ronde] start er meteen een.
