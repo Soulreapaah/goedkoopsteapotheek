@@ -35,7 +35,7 @@
 <body data-kind="{{ kind or 'other' }}" data-country="{{ loc.country }}">
 {% macro navlink(p, label) %}{% set on = path == '/' ~ p ~ '/' %}<a href="{{ url('/' ~ p ~ '/') }}"{% if on %} class="on" aria-current="page"{% endif %}>{{ caller() if caller else label }}</a>{% endmacro %}
 <a class="sr skip" href="#main">Naar de inhoud</a>
-<p class="topnote"><span class="wrap"><b>Prijsvergelijker, geen apotheek.</b> Je bestelt bij de winkel zelf.</span></p>
+<p class="topnote"><span class="wrap"><b>Prijsvergelijker, geen apotheek.</b> We geven geen medisch advies<span class="tn-x">; je bestelt bij de winkel zelf</span>.</span></p>
 <header class="top">
   <div class="wrap bar">
     <a class="logo" href="{{ url('/') }}" aria-label="{{ site.name }}, naar de startpagina">{{ logo('logo-svg') }}</a>

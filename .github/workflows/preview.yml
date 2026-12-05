@@ -1,0 +1,61 @@
+name: Voorbeeld (tak ontwerp)
+
+# Een push naar de tak "ontwerp" bouwt beide sites met de prijzen van de laatste ronde en zet ze op de voorbeeldadressen
+# https://ontwerp.goedkoopsteapotheek-be.pages.dev en https://ontwerp.goedkoopsteapotheek-nl.pages.dev. De live sites, de
+# data-branch en de prijsalarmen blijven onaangeroerd; zoekmachines krijgen op pages.dev noindex (zie _headers).
+on:
+  push:
+    branches: [ontwerp]
+
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Tests
+        run: |
+          pip install pytest
+          python -m pytest -q
+
+      - name: Data-branch ophalen (alleen lezen)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git clone -q --depth 1 --branch data "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+
+      - name: Sites bouwen
+        run: python -m goedkoopsteapotheek.build --out dist
+
+      - name: Cloudflare-account opzoeken
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python -c "import os; from goedkoopsteapotheek.cloud import find_account, export; export('CLOUDFLARE_ACCOUNT_ID', find_account(os.environ['CLOUDFLARE_API_TOKEN'], os.environ.get('CLOUDFLARE_ACCOUNT_ID') or None))"
+
+      - name: Publiceren als voorbeeld (een project per land)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python -c "import json; [print(s['dir'], s['project']) for s in json.load(open('dist/sites.json'))]" > sites.txt
+          while read -r dir project; do
+            npx --yes wrangler@4 pages deploy "dist/$dir" --project-name="$project" --branch=ontwerp --commit-dirty=true
+          done < sites.txt

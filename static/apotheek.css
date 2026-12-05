@@ -1,27 +1,38 @@
-/* GoedkoopsteApotheek: the design system of Clikkaboo (base.css), in its own colours. Deep green for the header, the footer
-   and the links; a burnt orange for the one main action per block; mint for the menu bar and the accents. Green stays the
-   colour of an advantage (lowest price, saving). No pharmacy cross anywhere: the site is a price comparer, not a pharmacy.
-   Only colour variables and a few blocks of its own; everything else is base.css. */
+/* GoedkoopsteApotheek, ontwerp "Fris groen" (Stitch, 5 dec 2026; keuze van Marvin): wit en lichtgrijs, diep bosgroen voor
+   de kop, de voet, de links en de ene hoofdactie per blok; limoen als accent voor prijsdalers en "Laagste prijs" (altijd met
+   donkere tekst); groen blijft de kleur van een voordeel. Plus Jakarta Sans voor alles. Geen apotheekkruis en geen plus-
+   of kruisvorm, nergens: de site is een prijsvergelijker, geen apotheek. base.css blijft het systeem van de motor. */
 :root{
-  --bg:#f6faf8; --surface:#ffffff; --panel:#edf4f1; --panel-2:#e1ece8; --panel-3:#d2e1db; --panel-4:#bfd3cb; --zebra:#f8fbfa;
-  --ink:#10201f; --ink-2:#4c5f5c; --muted:#4c5f5c;
-  --head-bg:#0e4d45; --band:#0e4d45; --band-2:#0a3832; --band-btn:#17635a; --band-ink:#d5ebe6;
-  --cta:#c2410c; --cta-hover:#9a3412; --red:#9a3412; --red-2:#c2410c; --red-soft:#ffe8dc; --red-dot:#ea580c;
-  --blue:#0e6b5f; --blue-2:#0e6b5f; --blue-dark:#0a4d44; --blue-soft:#d7f0ea; --blue-tint:#eef9f6;
-  --yellow:#bfe8d8; --yellow-ink:#0a3832; --yellow-soft:#e6f6ef; --rrp:#7cc7ae; --orange-dot:#f79009;
-  --line:#dbe7e3; --line-2:#c9dad5; --outline:#6f8f88;
-  --field-line:#5f7a75;
-  --scrim:rgba(16,32,31,.45);
-  --shadow:0 1px 2px rgba(16,32,31,.05); --shadow-pop:0 4px 16px rgba(16,32,31,.08); --shadow-cta:0 1px 2px rgba(154,52,18,.25);
+  --bg:#ffffff; --surface:#ffffff; --panel:#f4f6f5; --panel-2:#e9eeec; --panel-3:#dde4e1; --panel-4:#c9d3cf; --zebra:#f8faf9;
+  --ink:#10201a; --ink-2:#4b5d55; --muted:#4b5d55;
+  --head-bg:#0b5d45; --band:#0b5d45; --band-2:#084a37; --band-btn:#0f6b50; --band-ink:#d4efdf;
+  --cta:#0b5d45; --cta-hover:#084a37; --red:#a32d1f; --red-2:#c2410c; --red-soft:#ffe8dc; --red-dot:#e0582c;
+  --blue:#0b5d45; --blue-2:#0b5d45; --blue-dark:#084a37; --blue-soft:#dff3e8; --blue-tint:#f0f9f3;
+  --yellow:#c8f169; --yellow-ink:#1f3a0a; --yellow-soft:#f1fbdd; --rrp:#c8f169; --orange-dot:#f79009;
+  --good:#1e7a4c; --good-soft:#e2f4ea; --top:#17653e; --top-soft:#d5f0e0; --green-dot:#1e7a4c;
+  --line:#e6ecea; --line-2:#d6dfdb; --outline:#6f8a80; --field-line:#6a8279;
+  --scrim:rgba(16,32,26,.45);
+  --r:12px; --r-card:16px; --r-chip:999px; --r-pill:999px; --r-sheet:20px;
+  --shadow:0 1px 2px rgba(16,32,26,.04); --shadow-pop:0 12px 32px rgba(16,32,26,.12); --shadow-cta:0 6px 14px -6px rgba(11,93,69,.5);
+  --cta-edge:0 6px 14px -8px rgba(11,93,69,.6);
 }
 ::selection{background:var(--yellow);color:var(--yellow-ink)}
 /* the line above the header, on every page: what the site is and is not */
-.topnote{margin:0;background:var(--band-2);color:var(--band-ink);font:500 12px/16px var(--font-body);text-align:center}
+.topnote{margin:0;background:var(--band-2);color:#e8f7d6;font:500 12px/16px var(--font-body);text-align:center}
 .topnote .wrap{display:block;padding-top:6px;padding-bottom:6px}
 .topnote b{color:#fff;font-weight:700}
-/* the menu bar: mint with dark text; the deals pill in the header's green */
-.nav{background:linear-gradient(90deg,#cdeee0,#e2f6ee)}
-.nav-pill{background:var(--band)}
+@media (max-width:599px){.topnote .tn-x{display:none}}
+/* the menu: light grey under the green header, green text; the chosen page green, Deals lime */
+.nav{background:var(--panel);border-bottom:1px solid var(--line)}
+.nav .wrap{padding-top:6px;padding-bottom:6px}
+.nav-row{gap:4px}
+.nav a{min-height:38px;padding:0 14px;border-radius:var(--r-pill);color:var(--ink);box-shadow:none}
+.nav a:hover{background:var(--panel-2);color:var(--ink);box-shadow:none}
+.nav a.on,.nav a.on:hover{background:var(--cta);color:#fff;box-shadow:none}
+.nav-pill{background:none;color:inherit;padding:0;font-weight:700}
+.nav a:has(.nav-pill){background:var(--yellow);color:var(--yellow-ink)}
+.nav a.on:has(.nav-pill){background:var(--cta);color:#fff}
+.top .nav :focus-visible{outline-color:var(--cta)}
 /* the logo is a wide word: on a phone it gets the room next to the country choice, on a wide screen a little more height */
 @media (max-width:479px){.bar>.logo{width:min(236px,100%)}}
 @media (min-width:480px){.top .logo-svg{height:46px}}
@@ -32,7 +43,6 @@
 .land-note-in p{flex:1 1 260px}
 .land-note a{font-weight:700}
 /* the start page */
-.home-intro h1{letter-spacing:-.015em;max-width:24ch}
 .home-how .how-list{list-style:none;margin:10px 0 8px;padding:0;display:grid;gap:10px}
 @media (min-width:768px){.home-how .how-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .home-how .how-list li{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);padding:14px 16px;color:var(--ink-2)}
@@ -146,3 +156,95 @@ dialog.scan::backdrop{background:rgba(16,32,31,.8)}
 .alarm-msg:empty{display:none}
 .alarm-msg{font-size:14px;line-height:20px}
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* ---------- ontwerp "Fris groen": de kop ---------- */
+.top{background:var(--band);box-shadow:none}
+.sform{height:50px;border-radius:var(--r-pill);padding:0 5px 0 16px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.sform:focus-within{box-shadow:0 0 0 3px var(--yellow)}
+.kbd{height:40px;padding:0 18px;border-radius:var(--r-pill);background:var(--yellow);color:var(--yellow-ink);font-weight:800}
+.kbd:hover{background:#b6e34f}
+.scan-btn{border-radius:50%}
+.land-seg{border-radius:var(--r-pill);background:var(--band-2)}
+.land-b{border-radius:var(--r-pill)}
+.land-b.on{background:var(--yellow);color:var(--yellow-ink)}
+.basket-link{border-radius:var(--r-pill)}
+/* ---------- knoppen, labels, kaarten ---------- */
+.btn{border-radius:var(--r-pill)}
+.btn-secondary{background:var(--blue-soft);color:var(--cta);box-shadow:none}
+.btn-secondary:hover{background:#cdebdb;color:var(--cta-hover)}
+.tag,.badge{border-radius:var(--r-pill);padding:3px 10px;font-weight:700}
+.tag-blue{background:var(--yellow);color:var(--yellow-ink)}
+.tag-green{background:var(--yellow);color:var(--yellow-ink)}
+.chip{background:var(--panel);font-weight:600}
+.chip:hover{background:var(--panel-2)}
+.chip.on,.chip[aria-pressed="true"],.chip:has(input:checked){background:var(--cta);color:#fff}
+.card,.panel,.sec-card{border-radius:var(--r-card);box-shadow:none;border:1px solid var(--line)}
+.sec-head h2,.sec-card-h h2{color:var(--cta);font-weight:800}
+.h-page{color:var(--cta)}
+.seg{border-radius:var(--r-pill)}.seg button,.seg a{border-radius:var(--r-pill)}
+.state{border-radius:var(--r-card)}
+/* ---------- startpagina: witte kop met de zoekvraag, de categorieën als lichtgrijze tegels ---------- */
+.home-hero{padding:22px 0 4px}
+@media (min-width:768px){.home-hero{padding:40px 0 8px}}
+.home-hero h1{font:800 30px/36px var(--font-body);letter-spacing:-.02em;color:var(--cta);max-width:20ch}
+@media (min-width:768px){.home-hero h1{font-size:46px;line-height:52px}}
+.home-hero .home-sub{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font:500 14px/21px var(--font-body);color:var(--ink-2);max-width:62ch}
+.home-hero .home-sub .dot{flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:var(--good)}
+.cat-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+@media (min-width:768px){.cat-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}}
+.cat-tile{display:flex;flex-direction:column;gap:14px;min-height:104px;padding:14px 14px 13px;border-radius:var(--r-card);background:var(--panel);color:var(--ink)}
+.cat-tile:hover{text-decoration:none;background:var(--panel-2)}
+.cat-tile .ico{width:26px;height:26px;color:var(--cta);stroke-width:1.8}
+.cat-tile b{margin-top:auto;font:700 15px/20px var(--font-body)}
+.cat-tile small{display:block;font:500 12px/16px var(--font-body);color:var(--ink-2)}
+.cat-tile.is-deals{background:var(--yellow);color:var(--yellow-ink)}
+.cat-tile.is-deals .ico{color:var(--yellow-ink)}
+.cat-tile.is-deals small{color:var(--yellow-ink)}
+.home-how .how-list li{border-radius:var(--r-card);background:var(--panel);box-shadow:none}
+/* ---------- productkaart: wit, de foto op lichtgrijs (multiply: de witte achtergrond van een productfoto valt weg) ---------- */
+.pcard{border-radius:var(--r-card);padding:10px;box-shadow:none;border:1px solid var(--line)}
+.pcard-img{border-radius:14px;background:var(--panel)}
+.pcard-img img{mix-blend-mode:multiply;padding:10px}
+.pcard-label{top:8px;left:8px}
+.pq{border-top-color:var(--line)}
+.pq-p{font:800 18px/23px var(--font-body);letter-spacing:-.01em;color:var(--ink)}
+.pq-btn{border-radius:var(--r-pill)}
+/* ---------- productpagina ---------- */
+.sp-photo{border-radius:20px;overflow:hidden}
+.sp-img{background:var(--panel)}
+.sp-photo .sp-img img{background:transparent;mix-blend-mode:multiply}
+.sp-sum{padding:18px}
+@media (min-width:768px){.sp-sum{padding:24px}}
+.sp-line{font:700 12px/16px var(--font-body);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.sp-theme{color:var(--ink-2)}
+.sp-sum h1{color:var(--ink)}
+/* het prijsblok: één lichtgrijs vlak met de laagste prijs, de prijs per eenheid en de groene knop */
+.pbox{margin-top:14px;padding:14px 16px 16px;border-radius:16px;background:var(--panel)}
+.pbox .sp-price{margin-top:0}
+.pbox .sp-unit{color:var(--good);font-weight:700}
+.sp-now{color:var(--ink)}
+.sp-stamp,.sp-stamp.sp-shops{flex-direction:row;gap:6px;align-items:baseline;padding:4px 12px;border:0;border-radius:var(--r-pill);background:var(--yellow);color:var(--yellow-ink);transform:none}
+.sp-stamp-n{font:800 15px/18px var(--font-body)}
+.sp-stamp small{font:700 12px/16px var(--font-body)}
+.sp-cta{margin-top:14px;min-height:54px;font-size:16px;box-shadow:var(--shadow-cta)}
+.pbox .sp-paid{margin-top:10px}
+.o-logo{background:var(--blue-soft);color:var(--cta);border-radius:8px}
+.offers{gap:0;border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.offer{border-radius:0;background:var(--surface);padding:12px 14px;border-top:1px solid var(--line)}
+.offer:first-child{border-top:0}
+.offer.is-best{background:#f6fbef;box-shadow:inset 4px 0 0 var(--yellow)}
+.offer.oos{background:var(--zebra)}
+.o-final strong{font:800 18px/24px var(--font-body)}
+.o-go{border-radius:var(--r-pill);min-height:40px;padding:0 14px}
+.size{border-radius:14px}
+.size.on{background:var(--cta);box-shadow:none;color:#fff}
+.size.on small,.size.on .size-p,.size.on em{color:#fff}
+.stat{border-radius:12px}
+/* ---------- voet: diep groen ---------- */
+footer{background:var(--band);margin-top:40px}
+.f-note{border-radius:14px}
+.f-links a[aria-current]{text-decoration-color:var(--yellow)}
+
+/* een winkel op een telefoon: naam en prijs bovenaan, de gegevens eronder, de knop over de volle breedte onderaan
+   (een lange winkelnaam in de knop drukte de gegevens anders in een smalle kolom) */
+@media (max-width:560px){.offer{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who fin" "sub sub" "note note" "go go"}.o-go{width:100%;margin-top:10px}}
