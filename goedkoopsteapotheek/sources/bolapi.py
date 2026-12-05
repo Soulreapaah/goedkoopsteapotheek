@@ -249,6 +249,28 @@ def search(bol, term, category, country, page):
     return _list(bol, "/products/search", country, category, page, **{"search-term": term, "sort": "POPULARITY"})
 
 
+def rating(bol, ean):
+    """bol's customer ratings of one product: {"avg": average out of 5, "n": number of ratings}, {"avg": None, "n": 0}
+    when nobody rated it yet, or None when bol does not know the product. One call to /products/{ean}/ratings, which
+    gives the average and the number of ratings per star (1 to 5)."""
+    data = bol.get(f"/products/{ean}/ratings")
+    if not data:
+        return None
+    count = 0
+    for r in data.get("ratings") or []:
+        try:
+            count += int(r.get("count") or 0)
+        except (TypeError, ValueError):
+            continue
+    try:
+        avg = float(data.get("averageRating"))
+    except (TypeError, ValueError):
+        avg = None
+    if not count or not avg:
+        return {"avg": None, "n": 0}
+    return {"avg": round(min(max(avg, 1.0), 5.0), 2), "n": count}
+
+
 def details(bol, ean, country):
     """One product with its specifications (brand, content), or None when bol does not know it."""
     return bol.get(f"/products/{ean}", **{"country-code": country, "include-specifications": "true", "include-image": "true"})

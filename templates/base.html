@@ -40,10 +40,11 @@
   <div class="wrap bar">
     <a class="logo" href="{{ url('/') }}" aria-label="{{ site.name }}, naar de startpagina">{{ logo('logo-svg') }}</a>
     <form class="top-search sbox" role="search" action="{{ url('/zoeken/') }}" data-index="{{ url('/search-index.json') }}">
-      <div class="sform">{{ icon('search') }}<label class="sr" for="q">Zoek een product</label><input id="q" name="q" type="search" placeholder="Zoek op merk, product of EAN" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sugg"><button class="kbd" type="submit">Zoek</button></div>
+      <div class="sform">{{ icon('search') }}<label class="sr" for="q">Zoek een product</label><input id="q" name="q" type="search" placeholder="Zoek op merk, product of EAN" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sugg"><button type="button" class="scan-btn js-scan" aria-label="Scan een streepjescode met je camera" title="Scan een streepjescode" hidden>{{ icon('scan') }}</button><button class="kbd" type="submit">Zoek</button></div>
       <div class="sugg" id="sugg" role="listbox" hidden></div>
     </form>
     <div class="top-tools">
+      <a class="basket-link js-basket-link" href="{{ url('/mandje/') }}" hidden>{{ icon('cart') }}<span class="basket-t">Mandje</span><span class="basket-n js-basket-n"></span></a>
       {# the country: every country has its own domain; the other one opens this page there #}
       <div class="land-seg" role="group" aria-label="Bezorgland"><span class="land-l" aria-hidden="true">Bezorgen in</span><span class="land-b on" aria-current="true" title="Prijzen met verzending naar {{ loc.country_name }}">{{ loc.country }}</span>{% for o in others %}<a class="land-b" href="{{ o.href }}" hreflang="{{ o.loc.lang }}-{{ o.loc.country }}" title="Prijzen met verzending naar {{ o.loc.country_name }}: {{ o.loc.domain }}">{{ o.loc.country }}</a>{% endfor %}</div>
     </div>
@@ -56,6 +57,14 @@
    close it. Never a redirect: search engines and visitors always get the page they asked for. #}
 {% for o in others %}<aside class="land-note" data-tz="{{ o.loc.timezones | join(',') }}" data-code="{{ o.loc.code }}" hidden><div class="wrap land-note-in"><p>Woon je in {{ o.loc.country_name }}? Op <a href="{{ o.href }}" hreflang="{{ o.loc.lang }}-{{ o.loc.country }}">{{ o.loc.domain }}</a> zie je de prijzen en de verzendkosten voor {{ o.loc.country_name }}.</p><button type="button" class="btn btn-ghost btn-sm land-note-x">Sluiten</button></div></aside>
 {% endfor %}
+<dialog class="scan" id="scan" aria-labelledby="scan-h" data-lib="{{ url('/static/vendor/zxing-0.21.3.min.js') }}">
+  <div class="scan-in">
+    <p class="scan-h" id="scan-h">Richt je camera op de streepjescode</p>
+    <div class="scan-v"><video playsinline muted></video><span class="scan-line" aria-hidden="true"></span></div>
+    <p class="scan-msg" aria-live="polite">Het beeld blijft op je toestel: we sturen niets door.</p>
+    <button type="button" class="btn btn-secondary btn-block js-scan-x">Sluiten</button>
+  </div>
+</dialog>
 <main class="wrap" id="main">
 {% block content %}{% endblock %}
 </main>

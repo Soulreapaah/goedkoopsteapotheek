@@ -50,6 +50,9 @@ COLUMNS = {
     # the shop's own product photos: a feed's publishers may show them next to the offer
     "image": ["merchant_image_url", "large_image", "image_url", "image_link", "aw_image_url"],
     "image2": ["alternate_image"], "image3": ["alternate_image_two"], "image4": ["alternate_image_three"], "image5": ["alternate_image_four"],
+    # the shop's own customer ratings: the average and how many there are (both needed; see rating())
+    "rating": ["average_rating", "rating_average", "avg_rating", "product_rating", "rating", "reviews_average", "review_rating", "ratingvalue"],
+    "reviews": ["number_of_reviews", "review_count", "reviews_count", "rating_count", "num_reviews", "number_reviews", "aantal_reviews", "reviews"],
 }
 LAND = re.compile(r"(?:[\s_(-]+(BE|NL|DE|FR)\)?|\.(be|nl|de|fr))$")  # "Proshop NL", "Alternate (BE)", "Fnac.be", "Spielemax DE"; not "Toys Be"
 OTHER_LAND = re.compile(r"\b(?:BE|NL|DE|FR|AT|CH|LU)\b")  # a country in the name that is not its end: "Alternate - BE/NL"
@@ -172,6 +175,22 @@ def _in_stock(row):
     return v not in OUT_OF_STOCK if v else None
 
 
+def rating(row):
+    """[average on a scale of 5, number of ratings] from the shop's own rating columns, or None. A score out of 10 or 100
+    is brought back to 5; without a number of ratings an average says nothing and is not used."""
+    try:
+        avg = float(_pick(row, "rating").replace(",", "."))
+        count = int(float(_pick(row, "reviews").replace(",", ".")))
+    except ValueError:
+        return None
+    if avg <= 0 or count <= 0:
+        return None
+    for top in (5, 10, 100):
+        if avg <= top:
+            return [round(avg * 5 / top, 2), count]
+    return None
+
+
 def _product_for(row, by_ean):
     """The one catalogue product (EAN) this row is about, or None: its EAN column, else a manufacturer number that is an EAN."""
     for value in (_pick(row, "ean"), _pick(row, "mpn")):
@@ -250,6 +269,9 @@ def parse(text, shop_id, country, catalog, merchant=None):
         title = " ".join(_pick(row, "name").split())
         if title:
             obs["extra"]["title"] = title[:160]  # the shop's own product name
+        stars = rating(row)
+        if stars:
+            obs["extra"]["rating"] = stars
         old = best.get(n)
         if not old or (obs["in_stock"], -obs["price"]) > (old["in_stock"], -old["price"]):
             best[n] = obs

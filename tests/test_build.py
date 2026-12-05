@@ -5,7 +5,7 @@ from datetime import date, timedelta
 import pytest
 
 from goedkoopsteapotheek import build
-from goedkoopsteapotheek.util import load_json, now_utc, save_json
+from goedkoopsteapotheek.util import load_json, now_utc, save_json, today
 
 BE, NL = "https://goedkoopsteapotheek.be", "https://goedkoopsteapotheek.nl"
 
@@ -43,7 +43,7 @@ def test_both_country_sites_are_built(site):
         for f in ["index.html", "gezichtsverzorging/index.html", "lichaamsverzorging/index.html", "zonnebrand/index.html",
                   "vitamines-supplementen/index.html", "baby/index.html", "mondverzorging/index.html", "ehbo-hulpmiddelen/index.html",
                   "vitamine-d/index.html", "merken/index.html", "merk/eucerin/index.html", "merk/la-roche-posay/index.html", "deals/index.html",
-                  "zoeken/index.html", "hoe-we-vergelijken/index.html", "privacy/index.html", "juridische-info/index.html", "404.html",
+                  "zoeken/index.html", "mandje/index.html", "mandje.json", "hoe-we-vergelijken/index.html", "privacy/index.html", "juridische-info/index.html", "404.html",
                   "sitemap.xml", "robots.txt", "_headers", "llms.txt", "search-index.json", "static/app.js", "static/base.css",
                   "static/apotheek.css", "favicon.svg", "share.png", "32a4aa4db2e357229313ba54b194d342.txt"]:
             assert (out / c / f).exists(), f"{c}/{f}"
@@ -59,7 +59,7 @@ def test_both_country_sites_are_built(site):
         for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, re.S):
             json.loads(block)
     index = json.loads((out / "be/search-index.json").read_text())
-    assert index and all(len(r) == 17 for r in index)
+    assert index and all(len(r) == 19 for r in index)
     robots = (out / "be/robots.txt").read_text()
     assert "Disallow: /zoeken/" in robots and f"Sitemap: {BE}/sitemap.xml" in robots
     assert "X-Robots-Tag: noindex" in (out / "be/_headers").read_text()  # the pages.dev address stays out of search engines
@@ -112,15 +112,15 @@ def test_a_page_stays_indexed_for_a_week_after_a_shop_drops_out(site):
     latest = load_json(data / "latest.json")
     n = with_shops(latest, "BE")
     state = load_json(data / "index_state.json")
-    assert state["nl-be"][n] == date.today().isoformat()
+    assert state["nl-be"][n] == today()
     first = next(iter(latest["offers"][n]["BE"]))
     latest["offers"][n]["BE"] = {first: latest["offers"][n]["BE"][first]}
     save_json(data / "latest.json", latest)
-    state["nl-be"][n] = (date.today() - timedelta(days=6)).isoformat()
+    state["nl-be"][n] = (date.fromisoformat(today()) - timedelta(days=6)).isoformat()
     save_json(data / "index_state.json", state)
     run(out)
     assert '<meta name="robots"' not in product(data, out, n)  # one shop, but two of them 6 days ago: stays
-    state["nl-be"][n] = (date.today() - timedelta(days=8)).isoformat()
+    state["nl-be"][n] = (date.fromisoformat(today()) - timedelta(days=8)).isoformat()
     save_json(data / "index_state.json", state)
     run(out)
     assert '<meta name="robots" content="noindex,follow">' in product(data, out, n)

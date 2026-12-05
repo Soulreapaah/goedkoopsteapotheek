@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Mijn mandje | {{ site.name }}{% endblock %}
+{% block description %}Zet producten in je mandje en zie welke winkel alles samen het goedkoopst levert, met de verzendkosten.{% endblock %}
+{% block content %}
+<h1 class="h-page">Mijn mandje</h1>
+<p class="lead">Zie welke winkel alles samen het goedkoopst levert, met de verzendkosten naar {{ loc.country_name }} voor die ene bestelling. Je mandje blijft in deze browser.</p>
+<div class="bsk" id="basket" data-src="{{ url('/mandje.json') }}" data-country="{{ loc.country }}">
+  <noscript><div class="empty">Het mandje werkt met JavaScript.</div></noscript>
+  <div class="bsk-items" id="bsk-items"></div>
+  <div class="bsk-shops" id="bsk-shops"></div>
+</div>
+<p class="fine mt">Prijzen van {{ (updated | nl_datetime) if updated else 'de laatste ronde' }}, zoals we ze bij de winkels zagen; de prijs bij de winkel zelf is altijd de juiste. Verzendkosten tellen we alleen mee als de winkel ze op haar eigen site bekendmaakt. Knoppen met “Partnerlink” leveren ons een commissie op als je via die link koopt; dat verandert de volgorde niet. <a href="{{ url('/hoe-we-vergelijken/#mandje') }}">Zo rekenen we</a></p>
+{% endblock %}

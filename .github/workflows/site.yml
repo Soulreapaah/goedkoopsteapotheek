@@ -104,6 +104,17 @@ jobs:
           if [ "$ROUND" != "true" ] && [ -s data/latest.json ]; then echo "Push zonder [ronde]: geen prijzen opgehaald."; exit 0; fi
           python -m goedkoopsteapotheek.collect --budget-minutes "${{ inputs.minutes || vars.COLLECT_MINUTES || 25 }}"
 
+      # Klantbeoordelingen van bol (cijfer en aantal, geen teksten): elk product om de 14 dagen, hoogstens 4 minuten per ronde.
+      # Lukt het niet, dan blijft de site gewoon de vorige cijfers tonen.
+      - name: Beoordelingen ophalen
+        continue-on-error: true
+        env:
+          BOL_CLIENT_ID: ${{ secrets.BOL_CLIENT_ID }}
+          BOL_CLIENT_SECRET: ${{ secrets.BOL_CLIENT_SECRET }}
+        run: |
+          if [ "$ROUND" != "true" ]; then echo "Push zonder [ronde]: geen beoordelingen opgehaald."; exit 0; fi
+          python -m goedkoopsteapotheek.ratings --budget-minutes "${{ vars.RATINGS_MINUTES || 4 }}"
+
       - name: Cloudflare instellen (projecten, opslag, eigen domeinen)
         if: env.HAS_CF == 'true'
         continue-on-error: true

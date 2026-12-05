@@ -29,7 +29,7 @@ from zoneinfo import ZoneInfo
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from . import history, rules
+from . import history, rules, traits
 from .catalog import load_blocked
 from .util import DATA, ROOT, env, load_json, log, save_json, setup_logging, shops_config, site_config, slugify, today
 
@@ -43,12 +43,13 @@ SPREAD_MIN = 1.5  # a price difference between shops worth a label: at least €
 SPREAD_SHARE = 0.10  # ... and at least 10 % of the lowest price
 ROW = 8  # cards per row on the start page
 SIMILAR_MAX = 12
+RATING_MIN = 5  # an average of fewer ratings says too little: "5,0" from one rating misleads
 SORTS = [("", "Populair"), ("deal", "Beste deals"), ("price", "Laagste prijs"), ("spread", "Grootste prijsverschil"), ("name", "Naam")]
 COMPANY_FIELDS = [("name", "Naam"), ("legal_form", "Rechtsvorm"), ("seat", "Zetel"), ("enterprise_number", "Ondernemingsnummer"),
                   ("vat", "Btw-nummer"), ("rpr", "Rechtspersonenregister"), ("email", "E-mail")]
 MISSING = "[nog in te vullen]"
 # addresses that are pages of the site itself: no category, theme or brand may take them
-RESERVED = {"product", "merk", "merken", "deals", "zoeken", "hoe-we-vergelijken", "privacy", "juridische-info", "static", "api", "404"}
+RESERVED = {"product", "merk", "merken", "deals", "zoeken", "mandje", "hoe-we-vergelijken", "privacy", "juridische-info", "static", "api", "404"}
 TITLE_MAX = 65  # longer page titles are cut off in search results: the site's name is left out first
 
 
@@ -78,6 +79,11 @@ def nl_date(d):
 
 def nl_int(v):
     return f"{int(v):,}".replace(",", ".")
+
+
+def dec1(v):
+    """4.36 -> '4,4'"""
+    return f"{float(v):.1f}".replace(".", ",")
 
 
 def lcfirst(s):
@@ -130,6 +136,39 @@ def unit_text(u):
         return ""
     decimals = 3 if u["value"] < 0.1 else 2
     return f"{eur(u['value'], decimals)} per {u['per']}"
+
+
+def size_key(s):
+    """Products that differ only in their content (50 ml, 200 ml) share this key: the brand and the name without the
+    content at its end. A product whose content is not known has no key."""
+    size, name = s.get("size") or "", s.get("name") or ""
+    if not size or not name.endswith(size):
+        return None
+    return rules.fold(s.get("brand") or ""), rules.fold(name[:-len(size)])
+
+
+def sizes_of(v, group):
+    """The other contents of the same product with a price today, smallest first, for the product page: [{size, path,
+    price, unit, here, cheapest_unit}]. One per content (the cheapest); None when there is no other content to show."""
+    by_size = {}
+    for x in group:
+        if not x["best"] and x is not v:
+            continue
+        key = x["s"]["size"]
+        old = by_size.get(key)
+        if x is v or not old or (old["v"] is not v and x["best"]["total"] < old["v"]["best"]["total"]):
+            by_size[key] = {"v": x}
+    if len(by_size) < 2:
+        return None
+    rows = [{"size": x["s"]["size"], "path": Site.product_path(x["s"]), "price": x["best"]["total"] if x["best"] else None,
+             "unit": x["unit"], "here": x is v, "qty": x["s"].get("qty") or 0} for x in (e["v"] for e in by_size.values())]
+    rows.sort(key=lambda r: (r["qty"], r["size"]))
+    units = [r["unit"]["value"] for r in rows if r["unit"] and r["price"] is not None]
+    if len(units) >= 2:
+        low = min(units)
+        for r in rows:
+            r["cheapest_unit"] = bool(r["unit"] and r["unit"]["value"] == low)
+    return rows
 
 
 def company_info(cfg, loc):
@@ -269,8 +308,9 @@ class Site:
         self.asset_v, self._hist = {}, {}
         self.env = Environment(loader=FileSystemLoader(str(ROOT / "templates")), autoescape=select_autoescape(["html"]),
                                trim_blocks=True, lstrip_blocks=True)
+        self.ratings = (load_json(DATA / "ratings.json", {}) or {}).get("bol", {})
         self.env.filters.update(eur=eur, nl_date=nl_date, nl_datetime=nl_datetime, nl_int=nl_int, slug=slugify, lcfirst=lcfirst,
-                                short=short, unit_text=unit_text)
+                                short=short, unit_text=unit_text, dec1=dec1)
         self.env.globals.update(site=self.cfg, url=self.url, year=self.now.year, locales=self.locales, SORTS=SORTS,
                                 company_name=(self.cfg.get("company") or {}).get("name", ""), updated=self.updated,
                                 product_path=self.product_path, categories=self.categories, page_title=page_title)
@@ -329,15 +369,38 @@ class Site:
             rule = shop["countries"][country]
             ship = ship_cost(rule, o["price"])
             extra = o.get("extra") or {}
+            free_from = rule.get("free_from") if (rule.get("verified") or rule.get("free_verified")) and rule.get("free_from") else None
             out.append({"shop": {"id": shop_id, "name": shop["name"], "affiliate": shop.get("affiliate"),
                                  "source_note": shop.get("source_note", "")},
                         "price": o["price"], "ship": ship, "ship_known": ship is not None,
                         "total": round(o["price"] + (ship or 0), 2), "in_stock": bool(o.get("in_stock")), "url": o["url"],
                         "ts": o["ts"], "delivery": rule.get("delivery", ""), "unit": unit_price(s, o["price"]),
-                        "paid": bool(extra.get("partner") or extra.get("via") == "feed"),
+                        "paid": bool(extra.get("partner") or extra.get("via") == "feed"), "free_from": free_from,
+                        "rating": extra.get("rating"),
                         "age_h": int((self.now - datetime.fromisoformat(o["ts"])).total_seconds() // 3600)})
         out.sort(key=lambda o: (not o["in_stock"], o["total"], o["shop"]["name"].lower()))
         return out
+
+    def rating(self, n, offers):
+        """The customer ratings of a product in one country, from every source we have: bol (data/ratings.json, by the
+        ratings step) and the shops whose feed carries ratings. {"avg", "n", "pct", "sources": [(shop, count)]} with
+        the average weighted by each source's number of ratings, or None under RATING_MIN ratings in total."""
+        parts = []
+        b = self.ratings.get(n)
+        if b and b[0] and b[1]:
+            parts.append(((self.shops.get("bol") or {}).get("name", "bol"), float(b[0]), int(b[1])))
+        seen = set()
+        for o in offers:
+            r = o.get("rating")
+            if r and o["shop"]["id"] != "bol" and o["shop"]["id"] not in seen:
+                seen.add(o["shop"]["id"])
+                parts.append((o["shop"]["name"], float(r[0]), int(r[1])))
+        total = sum(p[2] for p in parts)
+        if total < RATING_MIN:
+            return None
+        avg = sum(p[1] * p[2] for p in parts) / total
+        return {"avg": round(avg, 2), "n": total, "pct": round(avg / 5 * 100, 1),
+                "sources": [(name, count) for name, _, count in sorted(parts, key=lambda p: -p[2])]}
 
     def rows(self, n):
         if n not in self._hist:
@@ -376,7 +439,8 @@ class Site:
         n_shops = len({o["shop"]["id"] for o in in_stock})
         v = {"s": s, "offers": offers, "in_stock": in_stock, "best": best, "n_shops": n_shops, "st": st,
              "verdict": verdict(st, now), "spread": None, "drop": None, "low_ever": False, "unit": best["unit"] if best else None,
-             "indexable": self.indexable(n, loc["code"], n_shops), "cat": self.cat_by_key.get(s.get("cat"))}
+             "indexable": self.indexable(n, loc["code"], n_shops), "cat": self.cat_by_key.get(s.get("cat")),
+             "rating": self.rating(n, offers)}
         if len(in_stock) >= 2:
             v["spread"] = round(in_stock[-1]["total"] - in_stock[0]["total"], 2)
         if now is not None and st.get("days", 0) >= VERDICT_MIN_DAYS:
@@ -386,6 +450,9 @@ class Site:
         best_sure = bool(best) and best["ship_known"] and all(best["total"] <= o["total"] for o in in_stock if not o["ship_known"])
         v["best_sure"], v["unknown_ship"] = best_sure, any(not o["ship_known"] for o in in_stock)
         v["photos"] = [s["img"]] if s.get("img") else []
+        # what the basket keeps of this product (static/app.js): the links to the shops that have it in stock
+        v["basket"] = {"n": n, "name": s["name"], "path": self.product_path(s), "img": s.get("img") or "", "size": s.get("size") or "",
+                       "offers": {o["shop"]["id"]: [o["url"], 1 if o["paid"] else 0] for o in in_stock}}
         v["label"] = self.label(v)
         v["deal"] = self.deal_score(v)
         if st.get("days", 0) >= CHART_MIN_DAYS and lowest:
@@ -446,6 +513,11 @@ class Site:
             if len(items) >= int(self.cfg.get("theme_min_products", 3)):
                 themes.append((t, items))
         theme_links = lambda cat_key, skip=None: [(t["name"], f"/{t['slug']}/") for t, _ in themes if cat_key in t["cats"] and t["slug"] != skip]
+        groups = {}  # the same product in other contents
+        for v in mine.values():
+            key = size_key(v["s"])
+            if key:
+                groups.setdefault(key, []).append(v)
 
         # product pages
         for n, v in mine.items():
@@ -458,8 +530,9 @@ class Site:
             else:
                 similar = [x for x in by_cat.get(s.get("cat"), []) if x is not v][:SIMILAR_MAX]
                 more = (f"Ook populair in {lcfirst(cat['name'])}", f"Alle {lcfirst(cat['name'])}", f"/{cat['slug']}/") if cat else None
+            group = groups.get(size_key(s)) or []
             add(self.product_path(s), "product.html", v["indexable"], kind="product", v=v, similar=similar if more else [], more=more,
-                brand_path=self.brand_path(s["brand"]))
+                brand_path=self.brand_path(s["brand"]), sizes=sizes_of(v, group) if len(group) > 1 else None)
 
         # the start page
         spread = sorted([v for v in with_price if self.big_spread(v)], key=lambda v: -(v["spread"] / max(v["best"]["total"], 1)))[:ROW]
@@ -495,7 +568,8 @@ class Site:
             seo_title="Deals van vandaag", items=deals, chips=[],
             lead="Producten die vandaag onder hun gemiddelde prijs zitten, op hun laagste prijs ooit, of waar je flink bespaart door de goedkoopste winkel te kiezen.",
             desc=f"De deals van vandaag in {loc['country_name']}: onder de gemiddelde prijs, laagste prijs ooit en de grootste prijsverschillen tussen winkels.")
-        add("/zoeken/", "search.html", False, kind="search", brands=brand_list)
+        add("/zoeken/", "search.html", False, kind="search", brands=brand_list, traits=traits.FILTERS)
+        add("/mandje/", "basket.html", False, kind="basket")
         for path, tpl in (("/hoe-we-vergelijken/", "how.html"), ("/privacy/", "privacy.html"), ("/juridische-info/", "legal.html")):
             add(path, tpl, True, kind="other", company=company_info(self.cfg, loc))
         add("/404.html", "404.html", False, kind="other")
@@ -504,12 +578,33 @@ class Site:
 
     def index_row(self, v):
         """search-index.json: [ean, name, brand, price, our page, photo, category key, content, shops in stock, label,
-        cheapest shop, its link, sponsored, spread, deal score, rank, price per unit as text]."""
+        cheapest shop, its link, sponsored, spread, deal score, rank, price per unit as text, traits (goedkoopsteapotheek/traits.py,
+        space-separated), rating (average out of 5, number of ratings) or null]."""
         s, b = v["s"], v["best"]
         lab = v["label"] or ("", "")
+        r = v.get("rating")
         return [s["n"], s["name"], s["brand"], b["total"] if b else None, self.product_path(s), s.get("img") or "", s.get("cat") or "",
                 s.get("size") or "", v["n_shops"], lab[0], b["shop"]["name"] if b else "", b["url"] if b else "",
-                1 if (b and b["paid"]) else 0, v["spread"] or 0, round(self.deal_score(v), 1), s.get("rank", 99999), unit_text(v["unit"])]
+                1 if (b and b["paid"]) else 0, v["spread"] or 0, round(self.deal_score(v), 1), s.get("rank", 99999), unit_text(v["unit"]),
+                " ".join(traits.of(s)), [round(r["avg"], 1), r["n"]] if r else None]
+
+    def basket_data(self, country, mine):
+        """mandje.json for the basket page (templates/basket.html, static/app.js): per product the shops that have it in
+        stock with their price, and per shop what shipping costs, so the page can add up an order per shop.
+        {"shops": {id: [name, fee or null, free from or null]}, "items": {ean: [[shop id, price], ...]}}"""
+        shops, items = {}, {}
+        for n, v in mine.items():
+            rows = [[o["shop"]["id"], o["price"]] for o in v["in_stock"]]
+            if rows:
+                items[n] = rows
+            for o in v["in_stock"]:
+                if o["shop"]["id"] in shops:
+                    continue
+                rule = (self.shops.get(o["shop"]["id"]) or {}).get("countries", {}).get(country) or {}
+                fee = float(rule.get("ship_fee") or 0) if rule.get("verified") else None
+                free = float(rule.get("free_from") or 0) if (rule.get("verified") or rule.get("free_verified")) else None  # as ship_cost
+                shops[o["shop"]["id"]] = [o["shop"]["name"], fee, free]
+        return {"shops": shops, "items": items}
 
     # ---------- writing ----------
     def write(self, path, template, indexable, twins, **ctx):
@@ -554,6 +649,8 @@ class Site:
                     sitemap.append(self.abs_url(loc, path))
             out = self.out_dir(loc)
             (out / "search-index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            (out / "mandje.json").write_text(json.dumps(self.basket_data(loc["country"], views[loc["code"]]), ensure_ascii=False,
+                                                        separators=(",", ":")), encoding="utf-8")
             self.write_meta(loc, sitemap, views[loc["code"]], shops_live)
             self.copy_assets(out)
             log.info("build %s: %d products, %d pages, %d in the sitemap, %d shops with prices", loc["code"], len(views[loc["code"]]),
@@ -568,7 +665,7 @@ class Site:
             lines.append(f"<url><loc>{u}</loc><lastmod>{self.today}</lastmod></url>")
         lines.append("</urlset>")
         (out / "sitemap.xml").write_text("\n".join(lines), encoding="utf-8")
-        (out / "robots.txt").write_text(f"User-agent: *\nDisallow: /zoeken/\nDisallow: /api/\nAllow: /\n\nSitemap: {self.abs_url(loc, '/sitemap.xml')}\n", encoding="utf-8")
+        (out / "robots.txt").write_text(f"User-agent: *\nDisallow: /zoeken/\nDisallow: /mandje/\nDisallow: /api/\nAllow: /\n\nSitemap: {self.abs_url(loc, '/sitemap.xml')}\n", encoding="utf-8")
         google = loc.get("google_site_verification") or ""
         if google.startswith("google"):
             (out / f"{google}.html").write_text(f"google-site-verification: {google}.html", encoding="utf-8")
@@ -576,7 +673,7 @@ class Site:
         (out / "_headers").write_text(
             "/*\n  X-Frame-Options: DENY\n  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'\n"
             "  Strict-Transport-Security: max-age=31536000\n  Referrer-Policy: strict-origin-when-cross-origin\n"
-            "  X-Content-Type-Options: nosniff\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n"
+            "  X-Content-Type-Options: nosniff\n  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()\n"
             + ("\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n" if own_domain else ""),
             encoding="utf-8")
         key = env("INDEXNOW_KEY") or self.cfg.get("indexnow_key")

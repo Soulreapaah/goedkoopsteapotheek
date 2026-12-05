@@ -10,6 +10,9 @@
       <label>Categorie<select name="cat"><option value="">Alle categorieën</option>{% for c in categories %}<option value="{{ c.key }}">{{ c.name }}</option>{% endfor %}</select></label>
       <label>Merk<select name="merk"><option value="">Alle merken</option>{% for name, items in brands | sort(attribute='0') %}<option value="{{ name }}">{{ name }}</option>{% endfor %}</select></label>
       <div class="f-two"><label>Prijs van (€)<input type="number" name="min" min="0" step="1" inputmode="numeric" placeholder="0"></label><label>tot (€)<input type="number" name="max" min="1" step="1" inputmode="numeric" placeholder="geen"></label></div>
+      {% for field, label, options in traits %}<label>{{ label }}<select name="{{ field }}"><option value="">Alle</option>{% for tag, name in options %}<option value="{{ tag }}">{{ name }}</option>{% endfor %}</select></label>
+      {% endfor %}<label class="tog"><input type="checkbox" name="pv" value="1"> Parfumvrij</label>
+      <label class="tog"><input type="checkbox" name="rated" value="1"> Met beoordelingen</label>
       <label class="tog"><input type="checkbox" name="stock" value="1"> Alleen met een prijs</label>
       <label class="tog"><input type="checkbox" name="multi" value="1"> Bij minstens 2 winkels</label>
       <button type="button" class="btn btn-block js-filter-done">Toon de producten</button>
